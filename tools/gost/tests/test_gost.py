@@ -356,6 +356,24 @@ class SbomTests(TempProject):
         data = {"bomFormat": "CycloneDX", "specVersion": "1.6", "components": [{"name": "x", "version": "1"}]}
         self.assertTrue(sbom_mod.validate(data))
 
+    def test_build_is_reproducible(self) -> None:
+        cfg = copy.deepcopy(DEFAULTS)
+        cfg["project"]["name"] = "Demo"
+        cfg["project"]["version"] = "1.2.3"
+        components = [
+            {
+                "name": "requests",
+                "version": "2.31.0",
+                "ecosystem": "pypi",
+                "purl": "pkg:pypi/requests@2.31.0",
+                "direct": True,
+            }
+        ]
+        first, _ = sbom_mod.build(self.root, cfg, components)
+        second, _ = sbom_mod.build(self.root, cfg, components)
+        self.assertEqual(first, second)
+        self.assertNotIn("timestamp", first["metadata"])
+
     def test_hashes_exclude_reports(self) -> None:
         self.write("src/a.py", "print(1)\n")
         self.write(".gost/reports/run/report.json", "{}\n")

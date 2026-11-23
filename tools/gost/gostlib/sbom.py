@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from pathlib import Path
 from typing import Any
 
-from .util import GostError, atomic_write_text, ensure_within, iter_files, sha256_file, sha256_text, utc_now, write_json
+from .util import GostError, atomic_write_text, ensure_within, iter_files, sha256_file, sha256_text, write_json
 
 PURL_LANG = {
     "pypi": "Python",
@@ -95,13 +96,11 @@ def build(root: Path, cfg: dict, components: list[dict]) -> tuple[dict, list[str
         elif not custom.get("provided_by"):
             warnings.append(f"{purl}: нет ссылки на исходный код (vcs) и не указан GOST:provided_by")
         items.append(item)
-    sbom = {
+    body = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
-        "serialNumber": f"urn:uuid:{uuid.uuid4()}",
         "version": 1,
         "metadata": {
-            "timestamp": utc_now(),
             "tools": {
                 "components": [
                     {"type": "application", "name": "gost-gate", "version": "1.0.0"}
@@ -116,6 +115,17 @@ def build(root: Path, cfg: dict, components: list[dict]) -> tuple[dict, list[str
             "properties": [{"name": "GOST:standard", "value": "ГОСТ Р 56939-2024"}],
         },
         "components": sorted(items, key=lambda x: x["purl"]),
+    }
+    # Отпечаток SBOM не зависит от времени запуска: серийный номер выводится
+    # из содержимого, поэтому повторная сборка даёт идентичный файл.
+    seed = sha256_text(json.dumps(body, ensure_ascii=False, sort_keys=True))
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_OID, seed)}",
+        "version": 1,
+        "metadata": body["metadata"],
+        "components": body["components"],
     }
     return sbom, warnings
 
