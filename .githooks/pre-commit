@@ -1,0 +1,6 @@
+# Быстрые проверки перед коммитом: секреты и статический анализ.
+# Установка: git config core.hooksPath .githooks
+set -e
+
+python tools/gost/gost.py secrets
+python tools/gost/gost.py sast

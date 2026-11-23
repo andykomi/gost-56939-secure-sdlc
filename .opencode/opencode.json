@@ -1,0 +1,8 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md",
+    "SECURITY.md",
+    "docs/gost-56939/SESSION-WORKFLOW.md"
+  ]
+}

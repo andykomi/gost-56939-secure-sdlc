@@ -1,0 +1,31 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:7d93e49c-0dd7-4075-9e22-4106db332144",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-23T05:00:51Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "gost-gate",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "application",
+      "name": "GOST Security Toolkit",
+      "version": "1.0.0"
+    },
+    "properties": [
+      {
+        "name": "GOST:standard",
+        "value": "ГОСТ Р 56939-2024"
+      }
+    ]
+  },
+  "components": []
+}
