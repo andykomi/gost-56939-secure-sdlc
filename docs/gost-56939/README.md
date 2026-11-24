@@ -14,6 +14,7 @@
 | `COMPLIANCE-MATRIX.md` | Карта 25 процессов стандарта и реализующих их мер |
 | `ARTIFACT-REGISTER.md` | Реестр 98 артефактов с указанием доказательства |
 | `SOURCES-REVIEW.md` | Обзор внешних примеров и перенесённых практик |
+| `ISO-MAPPING.md` | Карта соответствия процессов ГОСТ стандартам ISO/IEC и IEC |
 
 `COMPLIANCE-MATRIX.md` и `ARTIFACT-REGISTER.md` генерируются из модели командой
 `python tools/gost/tools-gen-docs.py`; вручную правится модель и конфигурация, а не таблицы.
@@ -66,6 +67,8 @@ python tools/gost/gost.py gate --run-tests --strict
 3. `COMPLIANCE-MATRIX.md` — какие процессы закрыты и чем.
 4. `EVIDENCE-PLAN.md` — что ещё не предъявлено.
 5. `ARTIFACT-REGISTER.md` — где искать доказательство по каждому артефакту.
+6. `ISO-MAPPING.md` — как процессы соотносятся со стандартами ISO/IEC, если продукт
+   поставляется и по международным требованиям.
 
 ## Ограничения
 
