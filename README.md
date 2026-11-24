@@ -38,8 +38,8 @@ python tools/gost/gost.py gate --run-tests
 | `gost.py init` | Создать каркас в новом проекте |
 | `gost.py session new` | Создать карточку сессии |
 | `gost.py session list` | Список карточек |
-| `gost.py secrets` | Поиск секретов с маскированием |
-| `gost.py sast` | Статический анализ опасных конструкций |
+| `gost.py secrets` | Поиск секретов в рабочем дереве и истории git, значения маскируются |
+| `gost.py sast` | Статический анализ: встроенные правила и отчёты Bandit/Semgrep |
 | `gost.py deps` | Зависимости и закрепление действий CI |
 | `gost.py sbom` | SBOM CycloneDX 1.6 с ГОСТ-свойствами |
 | `gost.py triage check` | Проверка разметки рисков и сроков |
@@ -100,6 +100,36 @@ python tools/gost/gost.py init --project "<имя>" --owner "<владелец>"
 Команда создаёт `.gost/config.json`, `.gost/triage.json` и шаблоны документов в
 `docs/security/`. Шаблоны содержат заглушки; шлюз блокирует их, пока документы не заполнены.
 Это ожидаемо: заглушка не является свидетельством.
+
+## Внешние анализаторы и базы уязвимостей
+
+Отчёты Bandit и Semgrep подключаются без запуска команд из конфигурации:
+
+```json
+"sast": {
+  "external": [
+    {"tool": "bandit", "path": ".gost/external/bandit.json"},
+    {"tool": "semgrep", "path": ".gost/external/semgrep.json"}
+  ]
+}
+```
+
+Отчёт создаёт разработчик или CI:
+
+```text
+bandit -r . -f json -o .gost/external/bandit.json
+semgrep --json -o .gost/external/semgrep.json
+```
+
+Срабатывания внешних инструментов проходят ту же разметку, что и встроенные правила.
+Команды из конфигурации не выполняются: шлюз читает готовые отчёты и остаётся
+детерминированным.
+
+Секреты ищутся и в истории git (`secretScan.history`). Секрет из истории считается
+скомпрометированным: его нужно сменить у поставщика, а не только удалить из файла.
+
+Зависимости сверяются с CVE через `deps --online`, OWASP Dependency-Track (SBOM CycloneDX
+1.6) и БДУ ФСТЭК России; результаты вносятся в реестр уязвимостей.
 
 ## Разметка рисков
 

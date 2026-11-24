@@ -140,12 +140,17 @@
     "maxFileBytes": 1048576,
     "entropyThreshold": 3.5,
     "failOn": "high",
-    "triage": ".gost/triage.json"
+    "triage": ".gost/triage.json",
+    "history": true,
+    "historyMaxCommits": 200,
+    "historyMaxBytes": 20000000,
+    "historyTimeoutSeconds": 120
   },
   "sast": {
     "enabled": true,
     "failOn": "high",
-    "triage": ".gost/triage.json"
+    "triage": ".gost/triage.json",
+    "external": []
   },
   "deps": {
     "enabled": true,

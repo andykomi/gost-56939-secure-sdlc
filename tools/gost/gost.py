@@ -325,14 +325,24 @@ def _scan_command(kind: str, args: argparse.Namespace) -> int:
         data = secrets_mod.scan(root, cfg, triage)
         count = len(data.get("findings", []))
         blocking = data.get("blocking", [])
+        history = data.get("history") or {}
+        history_note = (
+            f"история: добавленных строк {history.get('scanned', 0)}, "
+            f"коммитов со срабатываниями {history.get('commits', 0)}"
+            if history.get("available") and history.get("enabled")
+            else f"история: {history.get('note', 'не проверена')}"
+        )
         _print(f"Секреты: найдено {count}, блокирующих {len(blocking)}, "
-               f"подавлено {len(data.get('suppressed', []))}, файлов {data.get('scanned', 0)}")
+               f"подавлено {len(data.get('suppressed', []))}, файлов {data.get('scanned', 0)}, "
+               f"{history_note}")
     elif kind == "sast":
         data = sast_mod.scan(root, cfg, triage)
         count = len(data.get("findings", []))
         blocking = data.get("blocking", [])
+        external = data.get("external") or {}
+        tools = ", ".join(external.get("tools") or []) or "нет"
         _print(f"SAST: срабатываний {count}, блокирующих {len(blocking)}, "
-               f"файлов {data.get('scanned', 0)}")
+               f"файлов {data.get('scanned', 0)}, внешние инструменты: {tools}")
     elif kind == "deps":
         if args.online:
             cfg["deps"]["online"] = True

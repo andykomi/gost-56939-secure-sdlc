@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
@@ -19,6 +20,8 @@ from .util import (
     sha256_text,
     shannon_entropy,
 )
+
+_FINDING_FIELDS = ("rule", "severity", "path", "line", "preview", "fingerprint", "commit", "verdict", "reason", "owner")
 
 PLACEHOLDERS = (
     "example",
@@ -198,6 +201,7 @@ class SecretFinding:
     line: int
     preview: str
     fingerprint: str
+    commit: str = ""
     verdict: str = "untriaged"
     reason: str = ""
     owner: str = ""
@@ -210,6 +214,7 @@ class SecretFinding:
             "line": self.line,
             "preview": self.preview,
             "fingerprint": self.fingerprint,
+            "commit": self.commit,
             "verdict": self.verdict,
             "reason": self.reason,
             "owner": self.owner,
@@ -268,6 +273,114 @@ def scan_text(
     return findings, suppressed, expired
 
 
+def scan_history(root: Path, cfg: dict, triage: Triage) -> dict[str, Any]:
+    """Поиск секретов в истории git: удалённый из файла секрет остаётся в коммитах.
+
+    Сканируются только добавленные строки (`+`), значение маскируется, отчёт
+    содержит короткий хэш коммита. История читается локально, данные в сеть не
+    передаются.
+    """
+    settings = cfg.get("secretScan", {})
+    empty: dict[str, Any] = {
+        "available": False,
+        "enabled": False,
+        "findings": [],
+        "suppressed": [],
+        "expired": [],
+        "commits": 0,
+        "scanned": 0,
+        "note": "",
+    }
+    if not settings.get("history", True):
+        return {**empty, "available": True, "note": "сканирование истории отключено"}
+    if not (root / ".git").is_dir():
+        return {**empty, "note": "нет git-репозитория"}
+    limit = int(settings.get("historyMaxCommits", 200))
+    max_bytes = int(settings.get("historyMaxBytes", 20_000_000))
+    threshold = float(settings.get("entropyThreshold", 3.5))
+    command = [
+        "git",
+        "log",
+        "--all",
+        "--no-merges",
+        "--no-renames",
+        "--unified=0",
+        "--no-color",
+        f"-n{max(limit, 1)}",
+        "--abbrev=12",
+        "--format=@@@%h",
+        "-p",
+    ]
+    try:
+        proc = subprocess.run(
+            command,
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=int(settings.get("historyTimeoutSeconds", 120)),
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {**empty, "note": f"git недоступен: {exc}"}
+    if proc.returncode != 0:
+        return {**empty, "note": f"git log завершился с кодом {proc.returncode}"}
+
+    findings: list[SecretFinding] = []
+    suppressed: list[SecretFinding] = []
+    expired: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    commits: set[str] = set()
+    scanned = 0
+    processed = 0
+    commit = ""
+    path = ""
+    for raw in proc.stdout.splitlines():
+        processed += len(raw) + 1
+        if processed > max_bytes:
+            break
+        if raw.startswith("@@@"):
+            commit = raw[3:].strip()
+            continue
+        if raw.startswith("+++ "):
+            path = raw[4:].strip()
+            if path.startswith("b/"):
+                path = path[2:]
+            if path == "/dev/null":
+                path = ""
+            continue
+        if not raw.startswith("+") or raw.startswith("+++"):
+            continue
+        if not path or len(raw) <= 1:
+            continue
+        scanned += 1
+        found, hidden, stale = scan_text(raw[1:], path, threshold, triage)
+        expired.extend(stale)
+        for item in found + hidden:
+            key = (item.rule, item.fingerprint)
+            if key in seen:
+                continue
+            seen.add(key)
+            item.commit = commit
+            item.line = 0
+            if item.verdict == "false_positive":
+                suppressed.append(item)
+            else:
+                findings.append(item)
+        if found:
+            commits.add(commit)
+    return {
+        "available": True,
+        "enabled": True,
+        "findings": [f.to_dict() for f in findings],
+        "suppressed": [f.to_dict() for f in suppressed],
+        "expired": expired,
+        "commits": len(commits),
+        "scanned": scanned,
+        "note": f"проанализировано добавленных строк: {scanned}",
+    }
+
+
 def scan(
     root: Path,
     cfg: dict,
@@ -305,6 +418,23 @@ def scan(
             expired.extend(stale)
         except OSError as exc:
             errors.append(f"{relative(root, path)}: {exc}")
+    history = scan_history(root, cfg, triage)
+    current = {(f.rule, f.fingerprint) for f in findings + suppressed}
+    history_findings = [f for f in history["findings"] if (f["rule"], f["fingerprint"]) not in current]
+    history_suppressed = [f for f in history["suppressed"] if (f["rule"], f["fingerprint"]) not in current]
+    history["findings"] = history_findings
+    history["suppressed"] = history_suppressed
+    history["note"] = (
+        history["note"] + "; новое в истории: " + str(len(history_findings))
+        if history.get("available")
+        else history["note"]
+    )
+    findings.extend(SecretFinding(**{k: v for k, v in item.items() if k in _FINDING_FIELDS}) for item in history_findings)
+    suppressed.extend(
+        SecretFinding(**{k: v for k, v in item.items() if k in _FINDING_FIELDS}) for item in history_suppressed
+    )
+    expired.extend(history["expired"])
+    fail_on = str(settings.get("failOn", "high"))
     return {
         "enabled": True,
         "findings": [f.to_dict() for f in findings],
@@ -312,13 +442,14 @@ def scan(
         "expired": expired,
         "scanned": scanned,
         "errors": errors,
+        "history": history,
         "blocking": [
             f.to_dict()
             for f in findings
             if f.verdict == "confirmed"
             or (
                 f.verdict == "untriaged"
-                and severity_at_or_above(f.severity, str(settings.get("failOn", "high")))
+                and severity_at_or_above(f.severity, fail_on)
             )
         ],
     }

@@ -92,11 +92,16 @@ DEFAULTS: dict[str, Any] = {
         "entropyThreshold": 3.5,
         "failOn": "high",
         "triage": ".gost/triage.json",
+        "history": True,
+        "historyMaxCommits": 200,
+        "historyMaxBytes": 20000000,
+        "historyTimeoutSeconds": 120,
     },
     "sast": {
         "enabled": True,
         "failOn": "high",
         "triage": ".gost/triage.json",
+        "external": [],
     },
     "deps": {
         "enabled": True,

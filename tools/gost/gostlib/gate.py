@@ -286,7 +286,13 @@ def _manifest(
         set_state("5.14.3.3", "N", source_result.get("note", "нет git"))
 
     if sast_result.get("enabled"):
-        set_state("5.10.3.2", "P", f"проанализировано файлов: {sast_result.get('scanned', 0)}")
+        external = sast_result.get("external") or {}
+        tools = ", ".join(external.get("tools") or []) or "только встроенные правила"
+        set_state(
+            "5.10.3.2",
+            "P",
+            f"проанализировано файлов: {sast_result.get('scanned', 0)}; инструменты: {tools}",
+        )
         set_state("5.10.3.3", "P", "правила и порог зафиксированы в отчёте")
         set_state(
             "5.10.3.4",
@@ -575,6 +581,16 @@ def _render_markdown(
     add("")
     add("### Секреты")
     add("")
+    history = result["secrets"].get("history") or {}
+    if history.get("enabled"):
+        add(
+            f"История git: добавленных строк {history.get('scanned', 0)}, "
+            f"коммитов со срабатываниями {history.get('commits', 0)}."
+        )
+        add("")
+    elif history:
+        add(f"История git: {_md(str(history.get('note', 'не проверена')))}.")
+        add("")
     if result["secrets"].get("findings"):
         add("| Правило | Серьёзность | Файл:строка | Вердикт | Фрагмент |")
         add("|---|---|---|---|---|")
@@ -588,6 +604,10 @@ def _render_markdown(
     add("")
     add("### Статический анализ")
     add("")
+    external = result["sast"].get("external") or {}
+    if external.get("tools"):
+        add(f"Внешние отчёты: {', '.join(external['tools'])}.")
+        add("")
     if result["sast"].get("findings"):
         add("| Правило | Серьёзность | Файл:строка | Вердикт | Описание |")
         add("|---|---|---|---|---|")
@@ -625,7 +645,9 @@ def _render_markdown(
     add("")
     add("## 7. Ограничения")
     add("")
-    add("- Встроенные SAST/secret-правила — эвристики; для полного покрытия подключите Semgrep, CodeQL, Gitleaks и DAST.")
+    add("- Встроенные SAST/secret-правила — эвристики; для полного покрытия подключите Semgrep, Bandit, CodeQL, Gitleaks и DAST.")
+    add("- Отчёты Bandit и Semgrep импортируются через `sast.external`, команды из конфигурации не выполняются.")
+    add("- Секреты ищутся в рабочем дереве и в истории git; найденный секрет считается скомпрометированным и требует смены.")
     add("- Онлайн-аудит зависимостей выключен по умолчанию и не передаёт код во внешние сервисы.")
     add("- Отсутствие организационных документов не блокирует технический выпуск, но снижает полноту свидетельств.")
     add("- Отчёт не содержит полных значений секретов; фрагменты усечены и замаскированы.")
@@ -714,6 +736,13 @@ def run(
 
     if not source_result.get("available"):
         warnings.append("Нет git-репозитория: целостность коммита не проверена")
+    history = (secrets_result.get("history") or {})
+    if secrets_result.get("enabled") and not history.get("available"):
+        warnings.append(
+            "История git не просканирована на секреты: " + str(history.get("note", "причина не указана"))
+        )
+    for warning in (sast_result.get("external") or {}).get("warnings", []):
+        warnings.append(warning)
     if not tests_result.get("ran"):
         warnings.append("Тесты не запускались: функциональное тестирование не подтверждено")
     if not sbom_result.get("enabled"):

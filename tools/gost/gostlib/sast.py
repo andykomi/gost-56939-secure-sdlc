@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,7 +11,7 @@ from typing import Any, Iterable
 from .config import severity_at_or_above
 from .secrets import redact_preview
 from .triage import Triage
-from .util import GostError, iter_files, read_text, relative
+from .util import GostError, ensure_within, iter_files, read_text, relative
 
 LANG_BY_SUFFIX = {
     ".py": "python",
@@ -213,6 +214,118 @@ class SastFinding:
         }
 
 
+EXTERNAL_SEVERITY = {
+    "bandit": {"low": "low", "medium": "medium", "high": "high"},
+    "semgrep": {"info": "low", "warning": "medium", "error": "high"},
+}
+
+
+def _bandit_findings(data: dict, fallback: str, warnings: list[str]) -> list[SastFinding]:
+    findings: list[SastFinding] = []
+    mapping = EXTERNAL_SEVERITY["bandit"]
+    for item in data.get("results") or []:
+        if not isinstance(item, dict):
+            continue
+        test_id = str(item.get("test_id") or "unknown")
+        severity = mapping.get(str(item.get("issue_severity", "")).lower(), "medium")
+        findings.append(
+            SastFinding(
+                f"bandit:{test_id}",
+                severity,
+                str(item.get("filename") or fallback),
+                int(item.get("line_number") or 0),
+                str(item.get("issue_text") or "срабатывание Bandit"),
+                redact_preview(str(item.get("code") or "").strip())[:240],
+            )
+        )
+    if not data.get("results"):
+        warnings.append(f"bandit: в отчёте {fallback} нет срабатываний")
+    return findings
+
+
+def _semgrep_findings(data: dict, fallback: str, warnings: list[str]) -> list[SastFinding]:
+    findings: list[SastFinding] = []
+    mapping = EXTERNAL_SEVERITY["semgrep"]
+    for item in data.get("results") or []:
+        if not isinstance(item, dict):
+            continue
+        extra = item.get("extra") or {}
+        severity = mapping.get(str(extra.get("severity", "")).lower(), "medium")
+        start = item.get("start") or {}
+        findings.append(
+            SastFinding(
+                f"semgrep:{item.get('check_id') or 'unknown'}",
+                severity,
+                str(item.get("path") or fallback),
+                int(start.get("line") or 0),
+                str(extra.get("message") or "срабатывание Semgrep"),
+                redact_preview(str(extra.get("lines") or "").strip())[:240],
+            )
+        )
+    if not data.get("results"):
+        warnings.append(f"semgrep: в отчёте {fallback} нет срабатываний")
+    return findings
+
+
+def load_external(root: Path, cfg: dict) -> tuple[list[SastFinding], list[str], list[str], list[str]]:
+    """Читает отчёты внешних анализаторов (Bandit, Semgrep) без запуска команд.
+
+    Команды не выполняются: отчёт должен быть создан разработчиком или CI.
+    Так шлюз остаётся детерминированным и не исполняет данные из конфигурации.
+    """
+    settings = cfg.get("sast", {})
+    entries = settings.get("external") or []
+    findings: list[SastFinding] = []
+    warnings: list[str] = []
+    tools: list[str] = []
+    files: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            warnings.append("sast.external: элемент должен быть объектом {tool, path}")
+            continue
+        tool = str(entry.get("tool", "")).strip().lower()
+        rel = str(entry.get("path", "")).strip()
+        if tool not in EXTERNAL_SEVERITY:
+            warnings.append(f"sast.external: неизвестный инструмент {tool!r}")
+            continue
+        if not rel:
+            warnings.append(f"sast.external: для {tool} не указан путь отчёта")
+            continue
+        try:
+            path = ensure_within(root, root / rel)
+        except GostError:
+            warnings.append(f"sast.external: путь {rel} выходит за корень проекта")
+            continue
+        tools.append(tool)
+        files.append(rel)
+        if not path.is_file():
+            warnings.append(f"sast.external: отчёт {rel} не найден")
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            warnings.append(f"sast.external: не удалось прочитать {rel}: {exc}")
+            continue
+        if not isinstance(data, dict):
+            warnings.append(f"sast.external: {rel} должен содержать JSON-объект")
+            continue
+        if tool == "bandit":
+            findings.extend(_bandit_findings(data, rel, warnings))
+        else:
+            findings.extend(_semgrep_findings(data, rel, warnings))
+    return findings, warnings, tools, files
+
+
+def _triage_finding(finding: SastFinding, triage: Triage, path_hint: str) -> list[dict[str, Any]]:
+    entry, expired_entries = triage.sast(finding.rule, finding.path, finding.line)
+    expired = [{"kind": "sast", **item.to_dict(), "path_found": path_hint} for item in expired_entries]
+    if entry is not None:
+        finding.verdict = entry.verdict
+        finding.reason = entry.reason
+        finding.owner = entry.owner
+    return expired
+
+
 def scan_text(text: str, path: str, suffix: str, triage: Triage) -> tuple[list[SastFinding], list[dict[str, Any]]]:
     language = LANG_BY_SUFFIX.get(suffix.lower())
     if not language:
@@ -235,17 +348,9 @@ def scan_text(text: str, path: str, suffix: str, triage: Triage) -> tuple[list[S
                 rule.message,
                 redact_preview(line.strip())[:240],
             )
-            entry, expired_entries = triage.sast(rule.id, path, number)
-            for item in expired_entries:
-                expired.append({"kind": "sast", **item.to_dict(), "path_found": path})
-            if entry is None:
+            expired.extend(_triage_finding(finding, triage, path))
+            if finding.verdict != "false_positive":
                 findings.append(finding)
-            else:
-                finding.verdict = entry.verdict
-                finding.reason = entry.reason
-                finding.owner = entry.owner
-                if entry.verdict != "false_positive":
-                    findings.append(finding)
     return findings, expired
 
 
@@ -276,6 +381,11 @@ def scan(root: Path, cfg: dict, triage: Triage, paths: Iterable[Path] | None = N
             expired.extend(stale)
         except OSError as exc:
             errors.append(f"{relative(root, path)}: {exc}")
+    external, external_warnings, tools, files = load_external(root, cfg)
+    for finding in external:
+        expired.extend(_triage_finding(finding, triage, finding.path))
+        if finding.verdict != "false_positive":
+            findings.append(finding)
     threshold = str(settings.get("failOn", "high"))
     return {
         "enabled": True,
@@ -283,6 +393,12 @@ def scan(root: Path, cfg: dict, triage: Triage, paths: Iterable[Path] | None = N
         "expired": expired,
         "scanned": scanned,
         "errors": errors,
+        "external": {
+            "tools": sorted(set(tools)),
+            "files": files,
+            "count": len(external),
+            "warnings": external_warnings,
+        },
         "blocking": [
             f.to_dict()
             for f in findings
