@@ -21,6 +21,7 @@
 | gost-dynamic-check | 1.0.0 (`tools/gost/dynamic_check.py`) | Запуск CLI на заведомо некорректных входах с таймаутом, фиксация падений и зависаний | CLI `gost.py`, `config.py`, `model.py`, `triage.py` | `python tools/gost/dynamic_check.py --json` |
 | gost-fuzz | 1.0.0 (`tools/gost/fuzz.py`) | Детерминированный фаззинг JSON-парсеров: побайтовые и структурные мутации seed-корпуса | `config.py`, `model.py`, `triage.py`, `util.load_json` | `--seed 20261226 --iterations N --trace`, stdlib-only |
 
+Версии инструментов: Python 3.15.2, gost-dynamic-check 1.0.0, gost-fuzz 1.0.0.
 Внешние runtime-зависимости не используются; правила выбора инструментов и периодичность
 повторного анализа — в `docs/security/ORG-POLICIES.md#p5-11`.
 
