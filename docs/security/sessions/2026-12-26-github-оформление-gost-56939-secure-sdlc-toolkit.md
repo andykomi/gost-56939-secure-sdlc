@@ -29,8 +29,7 @@
 
 Новые угрозы и изменения поверхности атаки: новых исполняемых компонентов и сетевых
 интерфейсов нет. Добавлены статические файлы документации и шаблоны GitHub; `CODEOWNERS`
-содержит условного владельца до указания реального GitHub-логина; его нужно заменить
-перед публикацией.
+указывает владельца `@andykomi`.
 
 ## 3. План работ
 
@@ -75,7 +74,7 @@
 |---|---|---|---|
 | Код — Apache-2.0, данные модели — CC BY 4.0 | Явная патентная оговорка для кода и сохранение атрибуции исходной модели | Andrey M. Tentyukov | 2026-12-31 |
 | Live CI-бейдж не добавлен | Нет реального GitHub-владельца и URL репозитория; используются статические бейджи | Andrey M. Tentyukov | до публикации |
-| Условный GitHub-владелец в `CODEOWNERS` | Указать реальный логин или команду после создания GitHub-аккаунта | Andrey M. Tentyukov | до публикации |
+| GitHub-владелец в `CODEOWNERS` | Указан реальный логин `@andykomi` и URL репозитория | Andrey M. Tentyukov | выполнено |
 
 ## 7. Итог
 
@@ -87,7 +86,8 @@
 ## 8. Следующие шаги
 
 - Заменить условный GitHub-логин в `.github/CODEOWNERS` и URL в `CHANGELOG.md` и
-  `.github/ISSUE_TEMPLATE/config.yml` на реальные значения GitHub.
+  `.github/ISSUE_TEMPLATE/config.yml` на реальные значения GitHub — выполнено:
+  `@andykomi`, https://github.com/andykomi/gost-56939-secure-sdlc.
 - После публикации добавить live CI-бейдж и настроить защиту `main`, secret scanning, push
   protection и private vulnerability reporting.
 - Закрыть оставшиеся артефакты 5.11, 5.13, 5.17 по `docs/gost-56939/EVIDENCE-PLAN.md`.

@@ -1,9 +1,8 @@
-# Владельцы кода. Замените @SecurityEngineering на реальный GitHub-логин или команду
-# перед публикацией репозитория.
-* @SecurityEngineering
+# Владельцы кода. Владелец проекта — @andykomi (https://github.com/andykomi).
+* @andykomi
 
-/.github/ @SecurityEngineering
-/SECURITY.md @SecurityEngineering
-/compliance/ @SecurityEngineering
-/tools/gost/ @SecurityEngineering
-/docs/security/ @SecurityEngineering
+/.github/ @andykomi
+/SECURITY.md @andykomi
+/compliance/ @andykomi
+/tools/gost/ @andykomi
+/docs/security/ @andykomi

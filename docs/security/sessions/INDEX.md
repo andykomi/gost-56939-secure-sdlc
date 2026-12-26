@@ -11,3 +11,4 @@
 | 2026-12-26 | Модель: артефакт 5.24.3.2 по усмотрению | Andrey M. Tentyukov | — | [открыть](2026-12-26-модель-артефакт-5-24-3-2-по-усмотрению.md) |
 | 2026-12-26 | Шаблон AI-USAGE.md и раздел в CONTRIBUTING.md | Andrey M. Tentyukov | — | [открыть](2026-12-26-шаблон-ai-usage-md-и-раздел-в-contributing-md.md) |
 | 2026-12-26 | Владелец проекта: Andrey M. Tentyukov и ORCID | Andrey M. Tentyukov | — | [открыть](2026-12-26-владелец-проекта-andrey-m-tentyukov-и-orcid.md) |
+| 2026-12-26 | GitHub-владелец andykomi в CODEOWNERS и URL уязвимостей | Andrey M. Tentyukov | — | [открыть](2026-12-26-github-владелец-andykomi-в-codeowners-и-url-уязв.md) |

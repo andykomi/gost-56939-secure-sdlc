@@ -17,6 +17,9 @@
 - В `CONTRIBUTING.md` — раздел «Использование инструментов ИИ», роли CRediT и требование
   раскрывать помощь ИИ в pull request и карточке сессии.
 
+- В `.github/CODEOWNERS` и `.github/ISSUE_TEMPLATE/config.yml` указан GitHub-владелец
+  `@andykomi` (https://github.com/andykomi) вместо условного плейсхолдера.
+
 ### Изменено
 
 - Владелец проекта и правообладатель указаны как Andrey M. Tentyukov

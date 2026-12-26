@@ -69,9 +69,9 @@ Andrey M. Tentyukov, включить его ORCID https://orcid.org/0009-0000-5
 | Вклад человека по CRediT: Conceptualization, Project administration, Supervision, Validation, Writing – review & editing | Исключён вклад ИИ: Software, Writing – original draft, Data curation, Formal analysis, Investigation, Visualization | Andrey M. Tentyukov | 2026-12-26 |
 | Условный GitHub-владелец оставлен в `.github/CODEOWNERS` и `ISSUE_TEMPLATE/config.yml` | Реальный GitHub-логин не предоставлен; выдумывать логин нельзя | Andrey M. Tentyukov | до публикации |
 
-Остаточный риск: в `.github/CODEOWNERS` и `.github/ISSUE_TEMPLATE/config.yml` остаётся
-8 вхождений `@SecurityEngineering` / `SecurityEngineering` как условный GitHub-плейсхолдер;
-их нужно заменить после получения реального логина.
+Остаточный риск: снят — GitHub-логин `@andykomi` предоставлен, плейсхолдеры в
+`.github/CODEOWNERS` и `.github/ISSUE_TEMPLATE/config.yml` заменены в сессии
+«GitHub-владелец andykomi в CODEOWNERS и URL уязвимостей».
 
 ## 7. Итог
 
