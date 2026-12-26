@@ -33,7 +33,7 @@ cc2bd5e5cfb6cebe075c997d22b1deb03e86ca6f7dd3c9c193787b19ce73fb54  docs/security/
 83b7a0fab70818f4d1e8cdcc2626a8b10ae882d6225b8b24f4d51e098b87eedf  docs/security/sessions/2026-11-23-каркас-гост-р-56939-шлюз-свидетельства-документа.md
 9bf76682f4d40481b59d12f78d3704ac4efb7bb6284ad9be26bccf27f782b387  docs/security/sessions/2026-11-23-усиление-проверок-история-секретов-и-внешний-sas.md
 638c8cbf7d3cdeb8518f18722674f4aa6a43ac7487c4a0371d19f3c1770f2263  docs/security/sessions/2026-11-24-карта-соответствия-гост-р-56939-2024-и-стандарто.md
-ff41985801b4bc7c9b397b9a0ec3f5c5399e24aaa6a772752e3bd68fdc7c7222  docs/security/sessions/2026-12-26-навык-гост-р-56939-2024-официальный-текст-и-пров.md
+aa15919c20f943d7e9c2fdc7114f4ed942df837062ea56ae5ed9601230c85f03  docs/security/sessions/2026-12-26-навык-гост-р-56939-2024-официальный-текст-и-пров.md
 062aad8b689213ed10300666dd61fe0825a25c31c7956e2ded2d221c2577a4a7  docs/security/sessions/INDEX.md
 2fc39653a9581281c083a65c57b10cb7b61a771927d6cb0a9fb8899ffec29c53  tools/bootstrap.ps1
 c5235cd2089b09d462c5bcf3ce527fb7ffaf41bd831a7221a21e1c53d084e1e8  tools/gost/gost.py
