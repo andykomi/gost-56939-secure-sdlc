@@ -14,11 +14,14 @@ jobs:
     steps:
       # Действия закреплены полным SHA коммита. GitVerse поддерживает
       # синтаксис GitHub Actions в каталоге .gitverse/workflows.
+      # Для pull_request проверяется коммит ветки PR, а не синтетический merge-коммит
+      # (подпись такого коммита не проверяется без ключа и даёт класс E).
       - name: Клонирование без сохранения учётных данных
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Настройка Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

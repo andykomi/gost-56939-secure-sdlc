@@ -55,6 +55,10 @@
   `TEST-REPORT.md` приведён в соответствие с закрытием 5.11; история переписана для
   удаления локальных путей.
 
+- CI: для `pull_request` workflow `gost-gate` проверяет коммит ветки PR, а не
+  синтетический merge-коммит GitHub (его непроверяемая подпись давала блокирующий класс E);
+  обновлены `.github/workflows/gost-gate.yml` и `.gitverse/workflows/gost-gate.yaml`.
+
 - Опубликован репозиторий на GitHub (`andykomi/gost-56939-secure-sdlc`) и настроена защита:
   `main` (обязательный PR, required status check «Шлюз ГОСТ Р 56939-2024» strict, запрет
   force-push/удаления, линейная история, разрешение обсуждений, `enforce_admins`),
