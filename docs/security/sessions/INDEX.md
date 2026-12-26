@@ -9,3 +9,4 @@
 | 2026-12-26 | GitHub-оформление GOST 56939 Secure SDLC Toolkit | Security Engineering | — | [открыть](2026-12-26-github-оформление-gost-56939-secure-sdlc-toolkit.md) |
 | 2026-12-26 | Ревью справочника и навыка ГОСТ: исправление находок | Security Engineering | — | [открыть](2026-12-26-ревью-справочника-и-навыка-гост-исправление-нахо.md) |
 | 2026-12-26 | Модель: артефакт 5.24.3.2 по усмотрению | Security Engineering | — | [открыть](2026-12-26-модель-артефакт-5-24-3-2-по-усмотрению.md) |
+| 2026-12-26 | Шаблон AI-USAGE.md и раздел в CONTRIBUTING.md | Security Engineering | — | [открыть](2026-12-26-шаблон-ai-usage-md-и-раздел-в-contributing-md.md) |
