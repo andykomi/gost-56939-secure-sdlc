@@ -48,6 +48,9 @@
   п. 4.12 о ролях и обязанностях.
 - Уточнены `README.md`, `CHECKLIST.md`, `EVIDENCE-PLAN.md`, карточки сессий и журнал ревью
   `docs/security/CODE-REVIEW.md`.
+- История git переписана: автор и коммиттер всех коммитов — Andrey M. Tentyukov
+  `<362086956+andykomi@users.noreply.github.com>`; README актуализирован (91/98 и
+  `AI-USAGE.md`), локальные Windows-пути заменены на относительные.
 
 ## [1.0.0] — 2026-12-26 (базовая версия, не выпускалась)
 
