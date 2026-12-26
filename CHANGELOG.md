@@ -69,6 +69,10 @@
   2026-12-26, исправлены утверждения в `ORG-POLICIES.md`, `SECURITY.md`,
   `THREAT-MODEL.md`, `RELEASE-RECORD.md`, `ARCHITECTURE.md` и шаблонах.
 
+- 5.2 Обучение: добавлены `TRAINING.md`, `TRAINING-MATERIALS.md` и `TRAINING-QUIZ.md`
+  для новичка при работе с ИИ-ассистентами; 5.2.3.1/.2/.5 привязаны к `TRAINING.md`,
+  5.2.3.3/.4/.6 честно оставлены `N` до реального обучения.
+
 ### Исправлено
 
 - В `docs/gost-56939/STANDARD-CONTENT.md` добавлены официальные примечания к 5.2, 5.9.2,
