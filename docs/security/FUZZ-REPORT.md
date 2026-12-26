@@ -1,6 +1,6 @@
 # Отчёт фаззинг-тестирования (5.11.3.6)
 
-- Дата: 2026-12-27
+- Дата: 2026-12-27 (местное время UTC+3; 2026-12-26T23:23Z UTC)
 - Коммит: `615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9`
 - Инструмент: `gost-fuzz` 1.0.0 (`tools/gost/fuzz.py`), Python 3.15.2
 - Команда: `python tools/gost/fuzz.py --iterations 5000 --seed 20261226 --trace --json`
