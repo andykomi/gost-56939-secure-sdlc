@@ -1,5 +1,5 @@
 ================================================================
- Scan session started 12/26/2026 21:16:56
+ Scan session started 12/26/2026 21:33:37
  dwscancl.exe /BI /SLS /AR /AIN:R /AIC:R /ARW:R /ASU:R /AES:R /ADL:R /AHT:R /AJK:R /AML:R /AAR:R /RP:<log> <repo>\dist\gost-56939-secure-sdlc.zip
 ================================================================
 Maximum available instances are 10
@@ -60,11 +60,11 @@ WARNING! System has not been scanned for rootkits.
 Scan files using 9 engines and "" mask
 The mask was translated to "" filter
 WARNING! Restore points directories have not been scanned
-Total 292.8 Kbytes in 1 file scanned (105 objects, 1 container)
+Total 299.5 Kbytes in 1 file scanned (106 objects, 1 container)
 Total 1 file are clean
 There are no infected objects detected
-Scan time is 00:00:01, 292KB/sec
+Scan time is 00:00:01, 299KB/sec
 ================================================================
- Scan session completed 12/26/2026 21:16:57
+ Scan session completed 12/26/2026 21:33:37
 ================================================================
 

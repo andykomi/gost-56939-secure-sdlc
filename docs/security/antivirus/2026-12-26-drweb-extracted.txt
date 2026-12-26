@@ -1,5 +1,5 @@
 ================================================================
- Scan session started 12/26/2026 21:16:56
+ Scan session started 12/26/2026 21:33:36
  dwscancl.exe /BI /SLS /AIN:R /AIC:R /ARW:R /ASU:R /AES:R /ADL:R /AHT:R /AJK:R /AML:R /AAR:R /RP:<log> <extracted source tree>
 ================================================================
 Maximum available instances are 10
@@ -60,11 +60,11 @@ WARNING! System has not been scanned for rootkits.
 Scan files using 9 engines and "" mask
 The mask was translated to "" filter
 WARNING! Restore points directories have not been scanned
-Total 923.9 Kbytes in 104 files scanned
-Total 104 files are clean
+Total 946.2 Kbytes in 105 files scanned
+Total 105 files are clean
 There are no infected objects detected
-Scan time is 00:00:01, 923KB/sec
+Scan time is 00:00:01, 946KB/sec
 ================================================================
- Scan session completed 12/26/2026 21:16:56
+ Scan session completed 12/26/2026 21:33:37
 ================================================================
 

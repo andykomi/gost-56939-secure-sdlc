@@ -1,10 +1,10 @@
 {
   "tool": "gost-build 1.0.0",
   "version": "1.0.0",
-  "commit": "7296d12851c1307a772212826dbbc36653edce04",
-  "started_at": "2026-12-26T18:16:32Z",
-  "finished_at": "2026-12-26T18:16:40Z",
-  "duration_seconds": 7.888,
+  "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2",
+  "started_at": "2026-12-26T18:33:16Z",
+  "finished_at": "2026-12-26T18:33:25Z",
+  "duration_seconds": 9.211,
   "configuration": {
     "python": "3.15.2",
     "platform": "Windows-10-10.0.19044-SP0",
@@ -16,62 +16,62 @@
     {
       "name": "prepare",
       "status": "ok",
-      "started_at": "2026-12-26T18:16:32Z",
-      "finished_at": "2026-12-26T18:16:33Z",
-      "duration_seconds": 0.283,
-      "details": "commit=7296d12851c1307a772212826dbbc36653edce04; version=1.0.0; python=3.15.2; platform=Windows-10-10.0.19044-SP0"
+      "started_at": "2026-12-26T18:33:16Z",
+      "finished_at": "2026-12-26T18:33:16Z",
+      "duration_seconds": 0.334,
+      "details": "commit=c653060c2292a5cd6a5e083d5a4eebf297b73ba2; version=1.0.0; python=3.15.2; platform=Windows-10-10.0.19044-SP0"
     },
     {
       "name": "archive",
       "status": "ok",
-      "started_at": "2026-12-26T18:16:33Z",
-      "finished_at": "2026-12-26T18:16:33Z",
-      "duration_seconds": 0.335,
-      "details": "archive=dist/gost-56939-secure-sdlc.zip; sha256=216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca; bytes=299835; repeat_identical=True"
+      "started_at": "2026-12-26T18:33:16Z",
+      "finished_at": "2026-12-26T18:33:17Z",
+      "duration_seconds": 0.39,
+      "details": "archive=dist/gost-56939-secure-sdlc.zip; sha256=8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081; bytes=306680; repeat_identical=True"
     },
     {
       "name": "extract",
       "status": "ok",
-      "started_at": "2026-12-26T18:16:33Z",
-      "finished_at": "2026-12-26T18:16:33Z",
-      "duration_seconds": 0.214,
-      "details": "распаковано файлов: 104; каталог: extracted"
+      "started_at": "2026-12-26T18:33:17Z",
+      "finished_at": "2026-12-26T18:33:17Z",
+      "duration_seconds": 0.219,
+      "details": "распаковано файлов: 105; каталог: extracted"
     },
     {
       "name": "tests",
       "status": "ok",
-      "started_at": "2026-12-26T18:16:33Z",
-      "finished_at": "2026-12-26T18:16:40Z",
-      "duration_seconds": 6.554,
-      "details": "returncode=0; Ran 48 tests in 5.870s"
+      "started_at": "2026-12-26T18:33:17Z",
+      "finished_at": "2026-12-26T18:33:25Z",
+      "duration_seconds": 7.753,
+      "details": "returncode=0; Ran 53 tests in 6.707s"
     },
     {
       "name": "verify",
       "status": "ok",
-      "started_at": "2026-12-26T18:16:40Z",
-      "finished_at": "2026-12-26T18:16:40Z",
-      "duration_seconds": 0.452,
-      "details": "returncode=0; Проверено файлов: 103; отсутствует: 0; несовпадений: 0"
+      "started_at": "2026-12-26T18:33:25Z",
+      "finished_at": "2026-12-26T18:33:25Z",
+      "duration_seconds": 0.476,
+      "details": "returncode=0; Проверено файлов: 104; отсутствует: 0; несовпадений: 0"
     }
   ],
   "artifacts": [
     {
       "path": "dist/gost-56939-secure-sdlc.zip",
-      "sha256": "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
-      "bytes": 299835
+      "sha256": "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
+      "bytes": 306680
     }
   ],
   "reproducibility": {
     "runs": 2,
     "identical": true,
     "hashes": [
-      "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
-      "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca"
+      "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
+      "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081"
     ]
   },
   "security_events": [
-    "рабочее дерево чистое перед сборкой (коммит 7296d12851c1307a772212826dbbc36653edce04)",
-    "архив поставки: SHA-256 216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
+    "рабочее дерево чистое перед сборкой (коммит c653060c2292a5cd6a5e083d5a4eebf297b73ba2)",
+    "архив поставки: SHA-256 8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
     "модульные тесты из архива: PASS",
     "verify из архива: PASS"
   ],

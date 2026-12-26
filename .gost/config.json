@@ -104,8 +104,8 @@
     "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
     "tool": "gost-build 1.0.0",
     "version": "1.0.0",
-    "commit": "7296d12851c1307a772212826dbbc36653edce04",
-    "archive_sha256": "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
+    "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2",
+    "archive_sha256": "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
     "built_at": "2026-12-26",
     "reproducible": true,
     "maxAgeDays": 365
@@ -184,10 +184,10 @@
     "database_date": "2026-12-26",
     "scanned_at": "2026-12-26",
     "target": "dist/gost-56939-secure-sdlc.zip",
-    "target_sha256": "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
+    "target_sha256": "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
     "result": "clean",
     "maxAgeDays": 365,
-    "commit": "765f95434a1b31220c623da6dba73ccb7ea23e21"
+    "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2"
   },
   "dynamicAnalysis": {
     "enabled": true,
@@ -211,7 +211,7 @@
     "dynamic_hangs": 0,
     "scanned_at": "2026-12-26",
     "maxAgeDays": 365,
-    "commit": "765f95434a1b31220c623da6dba73ccb7ea23e21"
+    "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2"
   },
   "sbom": {
     "enabled": true,

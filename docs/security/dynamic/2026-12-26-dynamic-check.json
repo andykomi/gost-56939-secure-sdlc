@@ -2,9 +2,10 @@
   "tool": "gost-dynamic-check",
   "version": "1.0.0",
   "python": "3.15.2",
-  "started_at": "2026-12-26T18:16:55Z",
-  "finished_at": "2026-12-26T18:16:59Z",
-  "duration_seconds": 3.301,
+  "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2",
+  "started_at": "2026-12-26T18:33:35Z",
+  "finished_at": "2026-12-26T18:33:38Z",
+  "duration_seconds": 3.248,
   "cases": 11,
   "crashes": 0,
   "hangs": 0,
@@ -14,7 +15,7 @@
       "expected": "ok",
       "status": "ok",
       "returncode": 0,
-      "duration_seconds": 0.333,
+      "duration_seconds": 0.311,
       "stderr": ""
     },
     {
@@ -22,7 +23,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.298,
+      "duration_seconds": 0.277,
       "stderr": "Ошибка: <tmp>/.gost/config.json: не удалось прочитать JSON: Expecting property name enclosed in double quotes: line 1 column 34 (char 33)"
     },
     {
@@ -30,7 +31,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.41,
+      "duration_seconds": 0.307,
       "stderr": "Ошибка: project: ожидается JSON-объект"
     },
     {
@@ -38,7 +39,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.286,
+      "duration_seconds": 0.435,
       "stderr": "Ошибка: scope.exclude: ожидается массив объектов"
     },
     {
@@ -46,7 +47,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.291,
+      "duration_seconds": 0.263,
       "stderr": "Ошибка: antivirus: ожидается JSON-объект"
     },
     {
@@ -54,7 +55,7 @@
       "expected": "ok",
       "status": "ok",
       "returncode": 0,
-      "duration_seconds": 0.31,
+      "duration_seconds": 0.273,
       "stderr": ""
     },
     {
@@ -62,7 +63,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.267,
+      "duration_seconds": 0.256,
       "stderr": "Ошибка: Не удалось прочитать модель <tmp>/compliance/model/gost-r-56939-2024.json: Expecting value: line 1 column 16 (char 15)"
     },
     {
@@ -70,7 +71,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.267,
+      "duration_seconds": 0.254,
       "stderr": "Ошибка: Модель.processes: ожидается массив"
     },
     {
@@ -78,7 +79,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.268,
+      "duration_seconds": 0.247,
       "stderr": "Ошибка: processes[0]: отсутствует поле id"
     },
     {
@@ -86,7 +87,7 @@
       "expected": "error",
       "status": "expected_error",
       "returncode": 2,
-      "duration_seconds": 0.264,
+      "duration_seconds": 0.261,
       "stderr": "Ошибка: <tmp>/.gost/triage.json: sast должен быть массивом"
     },
     {
@@ -94,7 +95,7 @@
       "expected": "ok",
       "status": "ok",
       "returncode": 0,
-      "duration_seconds": 0.268,
+      "duration_seconds": 0.249,
       "stderr": ""
     }
   ]
