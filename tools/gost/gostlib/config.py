@@ -284,7 +284,7 @@ def validate_config(cfg: dict) -> None:
     if not isinstance(organizational, dict):
         raise GostError("organizational: ожидается JSON-объект")
     for artifact, ref in organizational.items():
-        if not str(artifact).startswith("5."):
+        if not (str(artifact).startswith("5.") or str(artifact).startswith("A.")):
             raise GostError(f"organizational: некорректный номер артефакта {artifact!r}")
         if not str(ref).strip():
             raise GostError(f"organizational: для {artifact} не указан документ")

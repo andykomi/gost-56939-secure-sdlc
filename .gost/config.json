@@ -20,6 +20,9 @@
     "docs/security/ORG-POLICIES.md"
   ],
   "organizational": {
+    "A.1.3.1": "docs/security/PROCESS-INITIATION.md",
+    "A.1.3.2": "docs/security/PROCESS-INITIATION.md",
+    "A.1.3.3": "docs/security/PROCESS-INITIATION.md",
     "5.1.3.1": "docs/security/ORG-POLICIES.md#p5-1",
     "5.1.3.2": "docs/security/ORG-POLICIES.md#p5-1",
     "5.1.3.3": "docs/security/ORG-POLICIES.md#p5-1",
