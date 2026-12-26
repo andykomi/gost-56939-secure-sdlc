@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from . import antivirus as antivirus_mod
 from . import deps as deps_mod
 from . import sast as sast_mod
 from . import sbom as sbom_mod
@@ -231,6 +232,7 @@ def _manifest(
     sbom_result: dict,
     source_result: dict,
     org: dict,
+    antivirus_result: dict,
     release_version: str,
 ) -> dict[str, Any]:
     manifest = empty_manifest(str(cfg.get("project", {}).get("name") or root.name))
@@ -327,7 +329,12 @@ def _manifest(
         for artifact in ("5.16.3.2", "5.16.3.4", "5.17.3.4"):
             set_state(artifact, "N", "композиционный анализ отключён")
 
-    set_state("5.17.3.5", "N", "антивирусная проверка не выполнялась")
+    set_state(
+        "5.17.3.5",
+        antivirus_result.get("state", "N"),
+        antivirus_result.get("note", "антивирусная проверка не выполнялась"),
+        antivirus_result.get("report", ""),
+    )
     set_state("5.12.3.2", "P", "сведения о среде выполнения зафиксированы", "environment.json")
 
     if tests_result.get("ran"):
@@ -523,6 +530,9 @@ def _render_markdown(
         f"срабатываний {len(result['sast'].get('findings', []))}, файлов {result['sast'].get('scanned', 0)} |")
     add(f"| Зависимости | {'PASS' if not result['deps'].get('blocking') else 'FAIL'} | "
         f"компонентов {len(result['deps'].get('components', []))}, проблем {len(result['deps'].get('issues', []))} |")
+    antivirus = result.get("antivirus", {})
+    add(f"| Антивирус | {'PASS' if antivirus.get('state') == 'P' else ('FAIL' if antivirus.get('enabled') else 'N/A')} | "
+        f"{_md(antivirus.get('note', ''))} |")
     add(f"| Тесты | {'PASS' if result['tests'].get('ok') else ('FAIL' if result['tests'].get('ran') else 'N/A')} | "
         f"{_md(result['tests'].get('note', ''))} |")
     add(f"| SBOM | {'PASS' if result['sbom'].get('enabled') and not result['sbom'].get('errors') else 'FAIL'} | "
@@ -693,6 +703,7 @@ def run(
         "output": "",
     }
     sbom_result = sbom_mod.write(root, cfg, deps_result.get("components", []))
+    antivirus_result = antivirus_mod.check(root, cfg)
     sbom_errors = []
     if sbom_result.get("enabled") and cfg.get("sbom", {}).get("require", True):
         try:
@@ -717,6 +728,8 @@ def run(
         blockers.append(f"SAST: блокирующих срабатываний {len(sast_result['blocking'])}")
     if deps_result.get("blocking"):
         blockers.append(f"Зависимости: блокирующих проблем {len(deps_result['blocking'])}")
+    if antivirus_result.get("problems"):
+        blockers.append("Антивирусная проверка: " + "; ".join(antivirus_result["problems"]))
     if tests_result.get("ran") and not tests_result.get("ok"):
         blockers.append("Тесты завершились с ошибкой")
     if tests_result.get("required") and not tests_result.get("ran"):
@@ -766,6 +779,7 @@ def run(
         sbom_result,
         source_result,
         org,
+        antivirus_result,
         release or "",
     )
     evidence = model.evaluate(manifest, [x.get("process") for x in cfg.get("scope", {}).get("exclude", [])])
@@ -783,6 +797,7 @@ def run(
         "secrets": secrets_result,
         "sast": sast_result,
         "deps": deps_result,
+        "antivirus": antivirus_result,
         "tests": tests_result,
         "sbom": sbom_result,
         "source": source_result,

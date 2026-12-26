@@ -159,6 +159,22 @@
     "requirePinnedActions": true,
     "triage": ".gost/triage.json"
   },
+  "antivirus": {
+    "enabled": true,
+    "report": "docs/security/ANTIVIRUS-REPORT.md",
+    "logs": [
+      "docs/security/antivirus/2026-12-26-drweb-extracted.txt",
+      "docs/security/antivirus/2026-12-26-drweb-archive.txt"
+    ],
+    "tool": "Dr.Web Security Space",
+    "version": "12.6.20.11061",
+    "database_date": "2026-12-26",
+    "scanned_at": "2026-12-26",
+    "target": "dist/gost-56939-secure-sdlc.zip",
+    "target_sha256": "697408e3c90fc1124d7e89febe2252d3cb750a98b19d7e2c740f9331a6165887",
+    "result": "clean",
+    "maxAgeDays": 365
+  },
   "sbom": {
     "enabled": true,
     "require": true,

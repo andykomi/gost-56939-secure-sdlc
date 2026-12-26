@@ -1,0 +1,70 @@
+================================================================
+ Scan session started 12/26/2026 18:56:09
+ dwscancl.exe /BI /SLS /AIN:R /AIC:R /ARW:R /ASU:R /AES:R /ADL:R /AHT:R /AJK:R /AML:R /AAR:R /RP:<temp>\drweb_scan_report.txt <extracted source tree>
+================================================================
+Maximum available instances are 10
+Total 47 virus bases are loaded from C:\ProgramData\Doctor Web\Bases\
+drw12000.vdb 12.00 00 dcfe35829a5a05b6c2ef3bc5b0d215d5d17a4e0e (2016/04/01 07:00, 764486 records) loaded
+drw12001.vdb 12.00 00 a4d4328f0414eb9c4bd30026c1772652017d26e0 (2016/04/01 08:00, 874545 records) loaded
+drw12002.vdb 12.00 00 4f6c7cef959acebb3728e883c50b73470e246f25 (2016/04/01 09:00, 485414 records) loaded
+drw12003.vdb 12.00 00 632f4d0b3e35d2c27105ea23b11c43cc0630dfbb (2016/04/01 10:00, 329923 records) loaded
+drw12004.vdb 12.00 00 5220bb15b214fa8022e70a6e4d993b3c89e5d2de (2016/04/01 11:00, 934358 records) loaded
+drw12005.vdb 12.00 00 91f0298f03e083a3c4cc237e49844aa40057b74a (2016/04/01 12:00, 679517 records) loaded
+drw12006.vdb 12.00 00 2c4aaa512fbbbc6bb9458f399857524b2b0f59d1 (2024/06/06 13:00, 1448692 records) loaded
+drw12007.vdb 12.00 00 7f5b594ba9bcb094299c325d88196d48e56fd093 (2024/06/06 13:00, 1289673 records) loaded
+drw12008.vdb 12.00 00 1956c6e51d7248213a12e6eeca498fb5f670ce0c (2024/06/06 13:00, 846833 records) loaded
+drw12009.vdb 12.00 00 5434369607eb5e93acee3673fb57d60e1ce814e0 (2024/06/06 13:00, 879821 records) loaded
+drw12010.vdb 12.00 00 4e5fb89f1925ae14a8414a594c160f3f4295d26a (2024/06/06 13:00, 700461 records) loaded
+drw12011.vdb 12.00 00 5f82cb03ec33bea128129e95bb7c9437a55e19cf (2024/07/01 09:11, 330314 records) loaded
+drw12012.vdb 12.00 00 3847d4aeca9a8c9d05ca4ce20a081628d4b9e7b6 (2025/09/01 09:09, 175095 records) loaded
+drw12013.vdb 12.00 00 4608cc63f73a7546a1ffa97b8e121bed27c36e0f (2025/10/06 09:11,  59791 records) loaded
+drw12014.vdb 12.00 00 93767918c4541fcbed8e1f3a643e68eeaf2b0a90 (2025/11/03 09:15,  71375 records) loaded
+drw12015.vdb 12.00 00 b2567025eb53ced38b8b0f35549817c01698dc3f (2025/12/01 09:13,  87199 records) loaded
+drw12016.vdb 12.00 00 1ddcfedbde80b77d6e7260dac3f550ad5dcb2ca3 (2026/01/05 09:15, 170658 records) loaded
+drw12017.vdb 12.00 00 e4523c95b861175bb2d4af6aaa231d6364a7c34a (2026/02/02 09:13,  66014 records) loaded
+drw12018.vdb 12.00 00 8124c5f0af7fb1356775f8810ce817da283e5f13 (2026/03/02 15:43,  42520 records) loaded
+drw12019.vdb 12.00 00 70c6aafac4c022f677fdf13ac9819c3b050e8b5d (2026/04/06 09:12,  63805 records) loaded
+drw12020.vdb 12.00 00 b1d698eac9a04b73ae0582f553a53317de5ad0b0 (2026/05/04 09:15, 106535 records) loaded
+drw12021.vdb 12.00 00 480958a2262972b7ec00675c6c8ff6da19ea4011 (2026/06/01 09:10,  56224 records) loaded
+drw12022.vdb 12.00 00 1e99e24d33a6c34c4f4bf0d46fe34beb09a7d54a (2026/07/06 09:11,  59729 records) loaded
+drw12023.vdb 12.00 00 1dc27a15be277644888179e5e661937557601f9b (2026/08/03 09:13, 181283 records) loaded
+drw12024.vdb 12.00 00 15f24f8b2b5d0b188d2a8f167e3b56a3aaa8db2a (2026/09/07 09:20, 165457 records) loaded
+drw12025.vdb 12.00 00 5ebb631f68fedf1e0ff0045c2fd957777245d2bd (2026/10/05 09:17,  65842 records) loaded
+drw12026.vdb 12.00 00 c7358eef75e5857882a05218b2cc2e887746e2f4 (2026/11/02 09:13, 181198 records) loaded
+drw12027.vdb 12.00 00 8978ff9fff7652b7e8e46bd9180aa29d63e78fed (2026/12/07 09:27, 109468 records) loaded
+drwdaily.vdb 12.00 00 6ae21e49f1582c9f000208a2ee4d0951c8e239f0 (2026/12/26 09:05, 226331 records) loaded
+drwebase.vdb 12.00 00 48c4206af273d8a366103b83d591835b3875b238 (2016/04/01 06:00, 935362 records) loaded
+drwnasty.vdb 12.00 03 04e8a852ced080a85e7e5226e1025c100e83f113 (2016/04/01 03:00, 128429 records) loaded
+drwrisky.vdb 12.00 04 9806616f8e51c3d58128798731f3805a052b9a46 (2016/04/01 04:00,  47915 records) loaded
+drwtoday.vdb 12.00 02 13e6a5745b339a28f8c587901d44f4c44b49a11f (2026/12/26 16:57,  10569 records) loaded
+dwf12000.vdb 12.00 02 9b12c86324cf6a376a3e94f3a1f2d5eb9ecdbbca (2024/06/06 13:01,  10340 records) loaded
+dwm12000.vdb 12.00 00 e785173d6b677276094629cbe8a735a87da1bab9 (2019/03/07 08:31, 267369 records) loaded
+dwm12001.vdb 12.00 00 337f92835751ca7cb7bf609821d5d02bca6f8bdf (2026/03/10 09:28,  31816 records) loaded
+dwm12002.vdb 12.00 00 8e82d994142c5941817828686a0f436ea13ab652 (2026/05/26 09:28,  13702 records) loaded
+dwm12003.vdb 12.00 00 107058e36e1e6d095119c0a86d690362c4d8115d (2026/08/04 09:29,  12246 records) loaded
+dwm12004.vdb 12.00 00 8a4f9f83eaf7ade7c94151a29e3b6d6030e0498c (2026/10/27 09:29,  11725 records) loaded
+dwmtoday.vdb 12.00 02 7004ade8b3a3488562e4c2e124f8e85e3e0853b3 (2026/12/26 16:58,   7067 records) loaded
+dwn12000.vdb 12.00 03 a4cc96a0bf934c25df636241fa1011074df8d83d (2016/04/26 14:45,  92327 records) loaded
+dwn12001.vdb 12.00 03 26fdf8f7ef42f5c26d595f48bd83a1b27900b45a (2025/12/08 09:27,   5722 records) loaded
+dwntoday.vdb 12.00 05 b95e9ebc09d33dd4f1f8050ebfb440d505d02781 (2026/12/26 16:58,    764 records) loaded
+dwp12000.vdb 12.00 00 0ca85e99a65851b24637aa33b4667f767aae4c07 (2019/03/07 08:31,    739 records) loaded
+dwr12000.vdb 12.00 04 3b30cd5c8e4c68191334eb19b62809781b7ef5c0 (2016/04/26 14:55,  27729 records) loaded
+dwr12001.vdb 12.00 04 7febb8e11358a02725ff3cd04a0c91394565c142 (2026/12/07 09:19,   2369 records) loaded
+dwrtoday.vdb 12.00 06 cff422bf075269c7ffc8f53ebafd604595fe8d2f (2026/12/26 16:58,     33 records) loaded
+Engine 12.06.20.11061/7.00.77.11251 (2.2), 13058784 records, 2026/12/26 16:58
+Last updated 2026/12/26 16:58
+This is Windows 10 Enterprise x64/WOW (Build 19044)
+The user is <redacted>
+Dr.Web Key (<redacted>)
+WARNING! System has not been scanned for rootkits.
+Scan files using 9 engines and "" mask
+The mask was translated to "" filter
+WARNING! Restore points directories have not been scanned
+Total 765.2 Kbytes in 81 files scanned
+Total 81 files are clean
+There are no infected objects detected
+Scan time is 00:00:01, 765KB/sec
+================================================================
+ Scan session completed 12/26/2026 18:56:10
+================================================================
+

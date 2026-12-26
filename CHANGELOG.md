@@ -35,6 +35,10 @@
   остаётся `N` (необязательный), а не подтверждается существованием регламента.
 - В `compliance/NOTICE.md` отражено изменение модели 0.1.1.
 
+- Антивирусная проверка Dr.Web выполнена: отчёт `docs/security/ANTIVIRUS-REPORT.md`
+  и журналы в `docs/security/antivirus/`; `gost-gate` учитывает секцию `antivirus`
+  в `.gost/config.json` и подтверждает `5.17.3.5`.
+
 ### Исправлено
 
 - В `docs/gost-56939/STANDARD-CONTENT.md` добавлены официальные примечания к 5.2, 5.9.2,

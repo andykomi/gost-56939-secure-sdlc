@@ -16,6 +16,7 @@ TOOLKIT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(TOOL_DIR))
 
 import gost  # noqa: E402
+from gostlib import antivirus as antivirus_mod  # noqa: E402
 from gostlib import deps as deps_mod  # noqa: E402
 from gostlib import sast as sast_mod  # noqa: E402
 from gostlib import sbom as sbom_mod  # noqa: E402
@@ -437,6 +438,54 @@ class ConfigAndPathTests(TempProject):
             ensure_within(self.root, self.root.parent / "outside.txt")
 
 
+class AntivirusTests(TempProject):
+    def _config(self) -> dict:
+        sha = "a" * 64
+        self.write(
+            "docs/security/ANTIVIRUS-REPORT.md",
+            f"Средство: Dr.Web\nSHA-256: {sha}\nРезультат: clean\n",
+        )
+        cfg = copy.deepcopy(DEFAULTS)
+        cfg["antivirus"].update(
+            {
+                "enabled": True,
+                "report": "docs/security/ANTIVIRUS-REPORT.md",
+                "tool": "Dr.Web",
+                "version": "12.0",
+                "database_date": dt.date.today().isoformat(),
+                "scanned_at": dt.date.today().isoformat(),
+                "target": "dist/app.zip",
+                "target_sha256": sha,
+                "result": "clean",
+            }
+        )
+        return cfg
+
+    def test_clean_report_marks_p(self) -> None:
+        result = antivirus_mod.check(self.root, self._config())
+        self.assertEqual(result["state"], "P")
+        self.assertEqual(result["problems"], [])
+
+    def test_infected_report_marks_f(self) -> None:
+        cfg = self._config()
+        cfg["antivirus"]["result"] = "infected"
+        result = antivirus_mod.check(self.root, cfg)
+        self.assertEqual(result["state"], "F")
+        self.assertTrue(result["problems"])
+
+    def test_expired_and_missing_report_are_problems(self) -> None:
+        cfg = self._config()
+        cfg["antivirus"]["scanned_at"] = _past(400)
+        result = antivirus_mod.check(self.root, cfg)
+        self.assertEqual(result["state"], "N")
+        self.assertTrue(any("устарел" in item for item in result["problems"]))
+        cfg = self._config()
+        cfg["antivirus"]["report"] = "docs/security/missing.md"
+        result = antivirus_mod.check(self.root, cfg)
+        self.assertEqual(result["state"], "N")
+        self.assertTrue(any("не найден" in item for item in result["problems"]))
+
+
 class GateTests(TempProject):
     def test_init_and_gate_pass(self) -> None:
         self.assertEqual(self.init_project(), 0)
@@ -455,6 +504,28 @@ class GateTests(TempProject):
         result = gost.gate_mod.run(self.root)
         self.assertFalse(result["ok"])
         self.assertTrue(any("секрет" in item.lower() for item in result["blockers"]))
+
+    def test_antivirus_report_marks_5_17_3_5_p(self) -> None:
+        self.assertEqual(self.init_project(), 0)
+        sha = "b" * 64
+        self.write("docs/security/ANTIVIRUS-REPORT.md", f"Dr.Web\n{sha}\nclean\n")
+        cfg_path = self.root / ".gost/config.json"
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        data["antivirus"] = {
+            "enabled": True,
+            "report": "docs/security/ANTIVIRUS-REPORT.md",
+            "tool": "Dr.Web",
+            "version": "12.0",
+            "database_date": dt.date.today().isoformat(),
+            "scanned_at": dt.date.today().isoformat(),
+            "target": "dist/app.zip",
+            "target_sha256": sha,
+            "result": "clean",
+        }
+        cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        result = gost.gate_mod.run(self.root)
+        self.assertTrue(result["ok"], result["blockers"])
+        self.assertEqual(result["manifest"]["artifacts"]["5.17.3.5"]["state"], "P")
 
     def test_expired_triage_blocks_gate(self) -> None:
         self.assertEqual(self.init_project(), 0)

@@ -13,3 +13,4 @@
 | 2026-12-26 | Владелец проекта: Andrey M. Tentyukov и ORCID | Andrey M. Tentyukov | — | [открыть](2026-12-26-владелец-проекта-andrey-m-tentyukov-и-orcid.md) |
 | 2026-12-26 | GitHub-владелец andykomi в CODEOWNERS и URL уязвимостей | Andrey M. Tentyukov | — | [открыть](2026-12-26-github-владелец-andykomi-в-codeowners-и-url-уязв.md) |
 | 2026-12-26 | Подготовка репозитория к публикации на GitHub | Andrey M. Tentyukov | — | [открыть](2026-12-26-подготовка-репозитория-к-публикации-на-github.md) |
+| 2026-12-26 | Антивирусная проверка Dr.Web | Andrey M. Tentyukov | — | [открыть](2026-12-26-антивирусная-проверка-dr-web.md) |

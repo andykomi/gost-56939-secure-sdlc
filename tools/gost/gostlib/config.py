@@ -111,6 +111,19 @@ DEFAULTS: dict[str, Any] = {
         "requirePinnedActions": True,
         "triage": ".gost/triage.json",
     },
+    "antivirus": {
+        "enabled": False,
+        "report": "",
+        "logs": [],
+        "tool": "",
+        "version": "",
+        "database_date": "",
+        "scanned_at": "",
+        "target": "",
+        "target_sha256": "",
+        "result": "",
+        "maxAgeDays": 365,
+    },
     "sbom": {
         "enabled": True,
         "require": True,
@@ -211,6 +224,31 @@ def validate_config(cfg: dict) -> None:
             raise GostError(f"organizational: некорректный номер артефакта {artifact!r}")
         if not str(ref).strip():
             raise GostError(f"organizational: для {artifact} не указан документ")
+    antivirus = cfg.get("antivirus") or {}
+    if not isinstance(antivirus, dict):
+        raise GostError("antivirus: ожидается JSON-объект")
+    if antivirus.get("enabled"):
+        for field in (
+            "report",
+            "tool",
+            "version",
+            "database_date",
+            "scanned_at",
+            "target",
+            "target_sha256",
+            "result",
+        ):
+            if not str(antivirus.get(field, "")).strip():
+                raise GostError(f"antivirus.{field}: обязательное поле при enabled=true")
+        try:
+            max_age = int(antivirus.get("maxAgeDays", 365))
+        except (TypeError, ValueError) as exc:
+            raise GostError("antivirus.maxAgeDays: ожидается целое число") from exc
+        if max_age <= 0:
+            raise GostError("antivirus.maxAgeDays: должно быть больше нуля")
+        logs = antivirus.get("logs", [])
+        if not isinstance(logs, list) or not all(isinstance(item, str) for item in logs):
+            raise GostError("antivirus.logs: ожидается массив строк")
 
 
 def severity_at_or_above(value: str, threshold: str) -> bool:
