@@ -207,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         if not ok:
             raise RuntimeError("шаг extract не выполнен")
 
-        extracted = temp_dir / "extracted"
+        extracted = temp_dir / "extracted" / PREFIX.strip("/")
 
         def tests_step() -> tuple[str, bool]:
             completed = subprocess.run(
