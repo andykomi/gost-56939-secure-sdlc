@@ -22,3 +22,6 @@ GOST R 56939-2024 is a designation of a Russian national standard. This project
 is not an official publication of the standard and does not claim conformity
 assessment or certification under GOST R 56939-2024 (clause 4.4). The official
 text of the standard is distributed by Rosstandart: https://www.rst.gov.ru.
+The text in docs/gost-56939/STANDARD-CONTENT.md is reproduced for reference;
+rights in the standard text belong to Rosstandart, and the Apache-2.0 license
+of this project does not apply to that standard text.
