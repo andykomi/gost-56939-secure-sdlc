@@ -87,9 +87,12 @@ class ModelTests(unittest.TestCase):
 
     def test_5_24_3_2_is_optional(self) -> None:
         model = Model.load(TOOLKIT_ROOT)
+        self.assertEqual(model.version, "0.1.1")
         self.assertEqual(model.artifact["5.24.3.2"].content, "optional")
         process = model.process["5.24"]
-        self.assertNotIn("5.24.3.2", [a.id for a in process.required_artifacts])
+        required = [a.id for a in process.required_artifacts]
+        self.assertNotIn("5.24.3.2", required)
+        self.assertIn("5.24.3.1", required)
         manifest = empty_manifest("test")
         manifest["artifacts"] = {aid: {"state": "P"} for aid in model.artifact}
         manifest["artifacts"]["5.24.3.2"]["state"] = "N"
@@ -98,6 +101,13 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(result.status, "confirmed")
         self.assertIn("5.24.3.2", result.optional_missing)
         self.assertEqual(report.overall, "confirmed")
+
+        manifest["artifacts"]["5.24.3.1"]["state"] = "N"
+        report = model.evaluate(manifest)
+        result = next(p for p in report.processes if p.id == "5.24")
+        self.assertEqual(result.status, "missing")
+        self.assertIn("5.24.3.1", result.missing)
+        self.assertEqual(report.overall, "missing")
 
     def test_p_n_f_and_exclusion(self) -> None:
         model = Model.load(TOOLKIT_ROOT)
