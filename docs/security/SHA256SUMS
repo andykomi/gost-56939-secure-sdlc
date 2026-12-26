@@ -44,7 +44,7 @@ aea838e9bc1b3d05f7b8f767addaa228597974d9d89bfb7eb2b3800e053d8e4b  docs/security/
 638c8cbf7d3cdeb8518f18722674f4aa6a43ac7487c4a0371d19f3c1770f2263  docs/security/sessions/2026-11-24-карта-соответствия-гост-р-56939-2024-и-стандарто.md
 a2dc551ac0446f82e93515464909e8e185debdb338ed6110f55b770b6b3eb736  docs/security/sessions/2026-12-26-github-оформление-gost-56939-secure-sdlc-toolkit.md
 86cce79abb44790f5d7641cf50c9c7717403a4a4f5227d9340866a06f0b66410  docs/security/sessions/2026-12-26-навык-гост-р-56939-2024-официальный-текст-и-пров.md
-37cb82a9be0cffb7bb3d449d5a3103915369d6b8e815c6bd2700e09bd97d73d5  docs/security/sessions/2026-12-26-ревью-справочника-и-навыка-гост-исправление-нахо.md
+de7f3873b3da6ce8066bbf7c8c069b82d0c822baee29f52f29ed46a41a00cafb  docs/security/sessions/2026-12-26-ревью-справочника-и-навыка-гост-исправление-нахо.md
 ba7b7a8f94bdc52704cdf5fc3d436164cc3684e0276476ba8d3585eb62645d7e  docs/security/sessions/INDEX.md
 2fc39653a9581281c083a65c57b10cb7b61a771927d6cb0a9fb8899ffec29c53  tools/bootstrap.ps1
 c5235cd2089b09d462c5bcf3ce527fb7ffaf41bd831a7221a21e1c53d084e1e8  tools/gost/gost.py
