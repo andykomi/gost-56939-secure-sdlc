@@ -47,7 +47,7 @@ a2dc551ac0446f82e93515464909e8e185debdb338ed6110f55b770b6b3eb736  docs/security/
 bd03b09c57f04d03f92faa717154466f88fe88b1f4f6b77c739111e48a323413  docs/security/sessions/2026-12-26-модель-артефакт-5-24-3-2-по-усмотрению.md
 86cce79abb44790f5d7641cf50c9c7717403a4a4f5227d9340866a06f0b66410  docs/security/sessions/2026-12-26-навык-гост-р-56939-2024-официальный-текст-и-пров.md
 737c316fc92ae57b3d2924f4b4c58646b867217f7913d1d8628cab2aa06ce78a  docs/security/sessions/2026-12-26-ревью-справочника-и-навыка-гост-исправление-нахо.md
-4e8147978911baa80c81d4d5844402a91c8fa523ed9e8879a34fa142aeabe16e  docs/security/sessions/2026-12-26-шаблон-ai-usage-md-и-раздел-в-contributing-md.md
+6113453ea75ded54872b42895b77e0f13990f2ff6db65a6f8fe31d46c81fdc20  docs/security/sessions/2026-12-26-шаблон-ai-usage-md-и-раздел-в-contributing-md.md
 9f34d811bd6ed9ca8c96488d362738e89eeaa827cc327eeebcd92f0743e925eb  docs/security/sessions/INDEX.md
 2fc39653a9581281c083a65c57b10cb7b61a771927d6cb0a9fb8899ffec29c53  tools/bootstrap.ps1
 c5235cd2089b09d462c5bcf3ce527fb7ffaf41bd831a7221a21e1c53d084e1e8  tools/gost/gost.py
