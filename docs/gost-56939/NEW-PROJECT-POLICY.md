@@ -46,6 +46,13 @@ python tools/gost/gost.py gate --run-tests
 по `.gost/toolkit.json` (`source_commit`, `synced_at`). Если нужно заново создать
 документы, это делается вручную: `python tools/gost/gost.py --root . init --force`.
 
+**Внимание:** `init --force` перезаписывает `.gost/config.json` и `.gost/triage.json` —
+профиль, владельца, `scope.exclude`, привязки `organizational`, `requiredArtifacts` и
+принятые риски, — а также документы из шаблонов и `docs/security/sessions/INDEX.md`.
+Восстанавливайте отдельные документы из шаблонов (`tools/gost/templates/`), а не через
+`init --force`; если без него не обойтись, сохраните и верните конфигурацию, разметку и
+журнал сессий из резервной копии и проверьте diff.
+
 ## Почему в проект, а не запуск из общего репозитория
 
 - Пути в документах, чек-листах и CI (`python tools/gost/gost.py`) разрешаются от корня проекта.
