@@ -97,6 +97,19 @@
     "5.9.3.2": "docs/security/CODE-REVIEW.md"
   },
   "triage": ".gost/triage.json",
+  "buildAudit": {
+    "enabled": true,
+    "log": "docs/security/build/2026-12-26-build.json",
+    "report": "docs/security/BUILD-AUDIT-REPORT.md",
+    "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
+    "tool": "gost-build 1.0.0",
+    "version": "1.0.0",
+    "commit": "c014cfea272dbf6543a845a7505e7e9fa452cdfc",
+    "archive_sha256": "a318e6683c6e73bc52e8633cb28473397d22e6805431fb722f9667439768a138",
+    "built_at": "2026-12-26",
+    "reproducible": true,
+    "maxAgeDays": 365
+  },
   "excludeDirs": [
     ".git",
     ".hg",

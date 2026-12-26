@@ -44,6 +44,10 @@
   `FUZZ-REPORT.md`; шлюз учитывает секцию `dynamicAnalysis` и исправлена валидация
   некорректного JSON в `config.py`, `model.py`, `triage.py`.
 
+- Сборка и повторяемость (5.13.3.4/.6): `tools/gost/build.py`, журнал
+  `docs/security/build/2026-12-26-build.json`, отчёты `BUILD-AUDIT-REPORT.md` и
+  `BUILD-REPRODUCIBILITY.md`; шлюз учитывает секцию `buildAudit`.
+
 ### Исправлено
 
 - В `docs/gost-56939/STANDARD-CONTENT.md` добавлены официальные примечания к 5.2, 5.9.2,
