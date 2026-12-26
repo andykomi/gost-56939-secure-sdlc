@@ -77,6 +77,11 @@ python tools/gost/gost.py doctor
 
 - В описании pull request и карточке сессии укажите, какие ИИ-инструменты применялись,
   для чего и кто проверил результат.
+- Вклад участников описывайте по ролям CRediT (ORCID): Conceptualization, Data curation,
+  Formal analysis, Funding acquisition, Investigation, Methodology, Project
+  administration, Resources, Software, Supervision, Validation, Visualization,
+  Writing – original draft, Writing – review & editing. ИИ роли не присваиваются —
+  он указывается как инструмент.
 - Сгенерированный код и документы проходят те же проверки: `secrets`, `sast`, `deps`,
   `gate --run-tests` и ревью.
 - Не поручайте ИИ утверждение рисков, выпуска, оценку соответствия ГОСТ Р 56939-2024 и
