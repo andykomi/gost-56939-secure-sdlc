@@ -25,6 +25,11 @@ pwsh -File "<repo>\tools\bootstrap.ps1" -Project "<путь-к-проекту>" 
 - `SECURITY.md` и шаблоны `docs/security/*`;
 - `.github/workflows/gost-gate.yml`, `.gitverse/workflows/gost-gate.yaml`.
 
+Официальный текст требований и содержание артефактов — в каноническом
+`<repo>\docs\gost-56939\STANDARD-CONTENT.md`; навык `gost-56939` подключён
+глобально и ссылается на него. Проверка проекта — по разделу «Проверка проекта по
+стандарту» навыка и `docs/gost-56939/CHECKLIST.md` канонического репозитория.
+
 После развёртывания:
 
 ```text
