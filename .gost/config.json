@@ -4,7 +4,7 @@
   "project": {
     "name": "GOST 56939 Secure SDLC Toolkit",
     "version": "1.0.0",
-    "owner": "Security Engineering",
+    "owner": "Andrey M. Tentyukov",
     "profile": "P2"
   },
   "scope": {

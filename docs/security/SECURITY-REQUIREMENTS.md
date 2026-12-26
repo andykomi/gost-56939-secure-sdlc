@@ -1,7 +1,7 @@
 # Требования безопасности GOST 56939 Secure SDLC Toolkit
 
 - Версия: 1.0.0
-- Владелец: Security Engineering
+- Владелец: Andrey M. Tentyukov
 - Профиль: P2
 - Дата: 2026-11-22
 

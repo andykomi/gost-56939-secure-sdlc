@@ -19,6 +19,11 @@
 
 ### Изменено
 
+- Владелец проекта и правообладатель указаны как Andrey M. Tentyukov
+  (ORCID: https://orcid.org/0009-0000-5513-7969) в `LICENSE`, `NOTICE`, `.gost/config.json`,
+  `SECURITY.md`, `AI-USAGE.md`, документах и карточках сессий; добавлен вклад по CRediT:
+  Conceptualization, Project administration, Supervision, Validation,
+  Writing – review & editing.
 - В модели `compliance/model/gost-r-56939-2024.json` (версия 0.1.1) артефакт `5.24.3.2`
   «Регулярные отчёты по результатам проверок» помечен как `optional`: он относится к
   требованию 5.24.2.3, применяемому по усмотрению (примечание 5.24.2). Отсутствие отчётов

@@ -1,7 +1,7 @@
 # Модель угроз GOST 56939 Secure SDLC Toolkit
 
 - Версия: 1.0.0
-- Владелец: Security Engineering
+- Владелец: Andrey M. Tentyukov
 - Дата: 2026-11-22
 
 ## 1. Метод

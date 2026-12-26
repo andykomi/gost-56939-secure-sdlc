@@ -1,5 +1,11 @@
 GOST 56939 Secure SDLC Toolkit
-Copyright 2026 Security Engineering
+Copyright 2026 Andrey M. Tentyukov
+ORCID: https://orcid.org/0009-0000-5513-7969
+
+Owner and lead contributor: Andrey M. Tentyukov
+Contributions (CRediT): Conceptualization, Project administration, Supervision,
+Validation, Writing – review & editing. AI assistant tools were used for drafting
+code, tests and documentation under human supervision; AI is not a contributor.
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 

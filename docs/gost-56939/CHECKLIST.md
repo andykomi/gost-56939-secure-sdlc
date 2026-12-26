@@ -52,7 +52,7 @@
       "path": "tools/example.py",
       "verdict": "false_positive",
       "reason": "вход ограничен константами",
-      "owner": "Security Engineering",
+      "owner": "Andrey M. Tentyukov",
       "until": "2027-06-30"
     }
   ]
