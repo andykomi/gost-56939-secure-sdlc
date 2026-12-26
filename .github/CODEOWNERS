@@ -1,0 +1,9 @@
+# Владельцы кода. Замените @SecurityEngineering на реальный GitHub-логин или команду
+# перед публикацией репозитория.
+* @SecurityEngineering
+
+/.github/ @SecurityEngineering
+/SECURITY.md @SecurityEngineering
+/compliance/ @SecurityEngineering
+/tools/gost/ @SecurityEngineering
+/docs/security/ @SecurityEngineering

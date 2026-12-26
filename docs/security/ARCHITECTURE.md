@@ -1,4 +1,4 @@
-# Архитектура GOST Security Toolkit
+# Архитектура GOST 56939 Secure SDLC Toolkit
 
 - Версия: 1.0.0
 - Владелец: Security Engineering

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Сообщение об уязвимости
+    url: https://github.com/SecurityEngineering/gost-56939-secure-sdlc/security/advisories/new
+    about: Не создавайте публичный issue для уязвимости — используйте приватный канал из SECURITY.md

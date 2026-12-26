@@ -1,4 +1,4 @@
-# Отчёт о тестировании GOST Security Toolkit
+# Отчёт о тестировании GOST 56939 Secure SDLC Toolkit
 
 - Версия: 1.0.0
 - Владелец: Security Engineering

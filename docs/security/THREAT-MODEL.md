@@ -1,4 +1,4 @@
-# Модель угроз GOST Security Toolkit
+# Модель угроз GOST 56939 Secure SDLC Toolkit
 
 - Версия: 1.0.0
 - Владелец: Security Engineering

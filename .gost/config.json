@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "standard": "ГОСТ Р 56939-2024",
   "project": {
-    "name": "GOST Security Toolkit",
+    "name": "GOST 56939 Secure SDLC Toolkit",
     "version": "1.0.0",
     "owner": "Security Engineering",
     "profile": "P2"
