@@ -85,6 +85,20 @@ class ModelTests(unittest.TestCase):
         self.assertIn("A.1.3.1", model.artifact)
         self.assertGreater(stats["edges"], 0)
 
+    def test_5_24_3_2_is_optional(self) -> None:
+        model = Model.load(TOOLKIT_ROOT)
+        self.assertEqual(model.artifact["5.24.3.2"].content, "optional")
+        process = model.process["5.24"]
+        self.assertNotIn("5.24.3.2", [a.id for a in process.required_artifacts])
+        manifest = empty_manifest("test")
+        manifest["artifacts"] = {aid: {"state": "P"} for aid in model.artifact}
+        manifest["artifacts"]["5.24.3.2"]["state"] = "N"
+        report = model.evaluate(manifest)
+        result = next(p for p in report.processes if p.id == "5.24")
+        self.assertEqual(result.status, "confirmed")
+        self.assertIn("5.24.3.2", result.optional_missing)
+        self.assertEqual(report.overall, "confirmed")
+
     def test_p_n_f_and_exclusion(self) -> None:
         model = Model.load(TOOLKIT_ROOT)
         manifest = empty_manifest("test")

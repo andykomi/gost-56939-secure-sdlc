@@ -4,6 +4,15 @@
 [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по
 [семантическому версионированию](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+### Изменено
+
+- В модели `compliance/model/gost-r-56939-2024.json` (версия 0.1.1) артефакт `5.24.3.2`
+  «Регулярные отчёты по результатам проверок» помечен как `optional`: он относится к
+  требованию 5.24.2.3, применяемому по усмотрению (примечание 5.24.2). Отсутствие отчётов
+  больше не делает процесс 5.24 `missing`.
+
 ## [1.0.0] — 2026-12-26
 
 ### Добавлено
@@ -51,3 +60,4 @@
   часть, но не заменяет содержательную экспертизу.
 
 [1.0.0]: https://github.com/SecurityEngineering/gost-56939-secure-sdlc/releases/tag/v1.0.0
+[Unreleased]: https://github.com/SecurityEngineering/gost-56939-secure-sdlc/compare/v1.0.0...HEAD
