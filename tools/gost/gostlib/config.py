@@ -144,6 +144,19 @@ DEFAULTS: dict[str, Any] = {
         "scanned_at": "",
         "maxAgeDays": 365,
     },
+    "buildAudit": {
+        "enabled": False,
+        "log": "",
+        "report": "",
+        "repeatability_report": "",
+        "tool": "",
+        "version": "",
+        "commit": "",
+        "archive_sha256": "",
+        "built_at": "",
+        "reproducible": True,
+        "maxAgeDays": 365,
+    },
     "sbom": {
         "enabled": True,
         "require": True,
@@ -311,6 +324,32 @@ def validate_config(cfg: dict) -> None:
         ):
             if not isinstance(dynamic.get(field), int):
                 raise GostError(f"dynamicAnalysis.{field}: ожидается целое число")
+
+    build_audit = cfg.get("buildAudit") or {}
+    if not isinstance(build_audit, dict):
+        raise GostError("buildAudit: ожидается JSON-объект")
+    if build_audit.get("enabled"):
+        for field in (
+            "log",
+            "report",
+            "repeatability_report",
+            "tool",
+            "version",
+            "commit",
+            "archive_sha256",
+            "built_at",
+        ):
+            value = build_audit.get(field)
+            if value is None or (isinstance(value, str) and not value.strip()):
+                raise GostError(f"buildAudit.{field}: обязательное поле при enabled=true")
+        if not isinstance(build_audit.get("reproducible", True), bool):
+            raise GostError("buildAudit.reproducible: ожидается true или false")
+        try:
+            max_age = int(build_audit.get("maxAgeDays", 365))
+        except (TypeError, ValueError) as exc:
+            raise GostError("buildAudit.maxAgeDays: ожидается целое число") from exc
+        if max_age <= 0:
+            raise GostError("buildAudit.maxAgeDays: должно быть больше нуля")
 
     antivirus = cfg.get("antivirus") or {}
     if not isinstance(antivirus, dict):

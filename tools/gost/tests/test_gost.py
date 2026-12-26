@@ -17,6 +17,7 @@ sys.path.insert(0, str(TOOL_DIR))
 
 import gost  # noqa: E402
 from gostlib import antivirus as antivirus_mod  # noqa: E402
+from gostlib import buildaudit as buildaudit_mod  # noqa: E402
 from gostlib import deps as deps_mod  # noqa: E402
 from gostlib import dynamic as dynamic_mod  # noqa: E402
 from gostlib import sast as sast_mod  # noqa: E402
@@ -575,6 +576,77 @@ class DynamicAnalysisTests(TempProject):
         self.assertTrue(any("не найден" in item for item in result["problems"]))
 
 
+class BuildAuditTests(TempProject):
+    SHA = "c" * 64
+    COMMIT = "d" * 40
+
+    def _config(self) -> dict:
+        today = dt.date.today().isoformat()
+        self.write(
+            "docs/security/BUILD-AUDIT-REPORT.md",
+            f"gost-build 1.0.0\nversion 1.0.0\n{self.COMMIT}\n{today}\n",
+        )
+        self.write(
+            "docs/security/BUILD-REPRODUCIBILITY.md",
+            f"gost-build 1.0.0\n{today}\n{self.SHA}\n",
+        )
+        log = {
+            "tool": "gost-build 1.0.0",
+            "version": "1.0.0",
+            "commit": self.COMMIT,
+            "started_at": f"{today}T10:00:00Z",
+            "finished_at": f"{today}T10:00:05Z",
+            "working_tree_clean": True,
+            "result": "pass",
+            "steps": [
+                {"name": name, "status": "ok"}
+                for name in ("prepare", "archive", "extract", "tests", "verify")
+            ],
+            "artifacts": [{"path": "dist/gost-56939-secure-sdlc.zip", "sha256": self.SHA}],
+            "security_events": ["рабочее дерево чистое"],
+            "reproducibility": {"runs": 2, "identical": True, "hashes": [self.SHA, self.SHA]},
+        }
+        self.write("docs/security/build/2026-12-26-build.json", json.dumps(log))
+        cfg = copy.deepcopy(DEFAULTS)
+        cfg["buildAudit"].update(
+            {
+                "enabled": True,
+                "log": "docs/security/build/2026-12-26-build.json",
+                "report": "docs/security/BUILD-AUDIT-REPORT.md",
+                "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
+                "tool": "gost-build 1.0.0",
+                "version": "1.0.0",
+                "commit": self.COMMIT,
+                "archive_sha256": self.SHA,
+                "built_at": today,
+            }
+        )
+        return cfg
+
+    def test_clean_log_marks_p(self) -> None:
+        result = buildaudit_mod.check(self.root, self._config())
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(result["states"]["5.13.3.4"]["state"], "P")
+        self.assertEqual(result["states"]["5.13.3.6"]["state"], "P")
+
+    def test_reproducibility_mismatch_marks_n(self) -> None:
+        cfg = self._config()
+        log_path = self.root / cfg["buildAudit"]["log"]
+        log = json.loads(log_path.read_text(encoding="utf-8"))
+        log["reproducibility"] = {"runs": 2, "identical": False, "hashes": [self.SHA, "e" * 64]}
+        log_path.write_text(json.dumps(log), encoding="utf-8", newline="\n")
+        result = buildaudit_mod.check(self.root, cfg)
+        self.assertEqual(result["states"]["5.13.3.6"]["state"], "N")
+        self.assertTrue(result["problems"])
+
+    def test_missing_report_marks_n(self) -> None:
+        cfg = self._config()
+        cfg["buildAudit"]["report"] = "docs/security/missing.md"
+        result = buildaudit_mod.check(self.root, cfg)
+        self.assertEqual(result["states"]["5.13.3.4"]["state"], "N")
+        self.assertTrue(any("не найден" in item for item in result["problems"]))
+
+
 class GateTests(TempProject):
     def test_init_and_gate_pass(self) -> None:
         self.assertEqual(self.init_project(), 0)
@@ -654,6 +726,50 @@ class GateTests(TempProject):
             self.assertEqual(result["manifest"]["artifacts"][artifact]["state"], "P")
         process = next(p for p in result["evidence"]["processes"] if p["id"] == "5.11")
         self.assertEqual(process["status"], "confirmed")
+
+    def test_build_audit_marks_5_13_p(self) -> None:
+        self.assertEqual(self.init_project(), 0)
+        today = dt.date.today().isoformat()
+        sha = "c" * 64
+        commit = "d" * 40
+        self.write("docs/security/BUILD-AUDIT-REPORT.md", f"gost-build 1.0.0\n1.0.0\n{commit}\n{today}\n")
+        self.write("docs/security/BUILD-REPRODUCIBILITY.md", f"gost-build 1.0.0\n{today}\n{sha}\n")
+        log = {
+            "tool": "gost-build 1.0.0",
+            "version": "1.0.0",
+            "commit": commit,
+            "started_at": f"{today}T10:00:00Z",
+            "finished_at": f"{today}T10:00:05Z",
+            "working_tree_clean": True,
+            "result": "pass",
+            "steps": [
+                {"name": name, "status": "ok"}
+                for name in ("prepare", "archive", "extract", "tests", "verify")
+            ],
+            "artifacts": [{"path": "dist/gost-56939-secure-sdlc.zip", "sha256": sha}],
+            "security_events": ["рабочее дерево чистое"],
+            "reproducibility": {"runs": 2, "identical": True, "hashes": [sha, sha]},
+        }
+        self.write("docs/security/build/2026-12-26-build.json", json.dumps(log))
+        cfg_path = self.root / ".gost/config.json"
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        data["buildAudit"] = {
+            "enabled": True,
+            "log": "docs/security/build/2026-12-26-build.json",
+            "report": "docs/security/BUILD-AUDIT-REPORT.md",
+            "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
+            "tool": "gost-build 1.0.0",
+            "version": "1.0.0",
+            "commit": commit,
+            "archive_sha256": sha,
+            "built_at": today,
+            "reproducible": True,
+        }
+        cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        result = gost.gate_mod.run(self.root)
+        self.assertTrue(result["ok"], result["blockers"])
+        self.assertEqual(result["manifest"]["artifacts"]["5.13.3.4"]["state"], "P")
+        self.assertEqual(result["manifest"]["artifacts"]["5.13.3.6"]["state"], "P")
 
     def test_expired_triage_blocks_gate(self) -> None:
         self.assertEqual(self.init_project(), 0)
