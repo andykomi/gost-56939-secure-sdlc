@@ -22,7 +22,7 @@ EVIDENCE = {
     "5.8.3.1": "`SECURITY.md` (правила кодирования)",
     "5.9.3.2": "`docs/security/CODE-REVIEW.md`",
     "5.15.3.1": "`SECURITY.md` (секреты)",
-    "5.15.3.2": "`SECURITY.md` (подпись кода)",
+    "5.15.3.2": "`docs/security/CODE-SIGNING.md`",
     "5.18.3.2": "`docs/security/TEST-REPORT.md`",
     "5.4.3.3": "`source/integrity.json` (git)",
     "5.14.3.3": "`source/integrity.json` (git)",

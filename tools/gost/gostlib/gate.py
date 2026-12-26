@@ -272,7 +272,6 @@ def _manifest(
         set_state("5.8.3.1", "P" if has_rules else "N", "SECURITY.md", "SECURITY.md")
         has_secrets = "секреты" in text
         set_state("5.15.3.1", "P" if has_secrets else "N", "SECURITY.md", "SECURITY.md")
-        set_state("5.15.3.2", "P" if has_secrets else "N", "SECURITY.md", "SECURITY.md")
 
     if source_result.get("available"):
         set_state(
