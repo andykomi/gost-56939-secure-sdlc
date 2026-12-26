@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import datetime as dt
+import io
 import json
 import shutil
 import subprocess
@@ -30,6 +32,7 @@ from gostlib.model import Model, empty_manifest  # noqa: E402
 from gostlib import source as source_mod  # noqa: E402
 from gostlib import triage as triage_mod  # noqa: E402
 from gostlib.triage import Entry, Triage  # noqa: E402
+import training_check  # noqa: E402
 from gostlib.util import (  # noqa: E402
     GostError,
     ensure_within,
@@ -766,6 +769,78 @@ class BuildAuditTests(TempProject):
         result = buildaudit_mod.check(self.root, cfg)
         self.assertEqual(result["states"]["5.13.3.4"]["state"], "N")
         self.assertTrue(any("не найден" in item for item in result["problems"]))
+
+
+class TrainingCheckTests(TempProject):
+    QUIZ = TOOLKIT_ROOT / "docs" / "security" / "TRAINING-QUIZ.md"
+
+    def test_parse_quiz(self) -> None:
+        questions, answers = training_check.parse_quiz(self.QUIZ)
+        self.assertEqual(len(questions), 25)
+        self.assertEqual(len(answers), 25)
+        for item in questions:
+            self.assertEqual(set(item["options"]), {"A", "B", "C", "D"})
+        self.assertEqual(answers[1][0], "B")
+
+    def test_score_threshold(self) -> None:
+        _, answers = training_check.parse_quiz(self.QUIZ)
+        all_correct = {number: value[0] for number, value in answers.items()}
+        passed = training_check.score_answers(answers, all_correct)
+        self.assertTrue(passed["quiz_passed"])
+        self.assertEqual(passed["correct"], 25)
+        almost = dict(all_correct)
+        for number in list(almost)[:6]:
+            almost[number] = "A" if almost[number] != "A" else "B"
+        failed = training_check.score_answers(answers, almost)
+        self.assertFalse(failed["quiz_passed"])
+        self.assertEqual(failed["correct"], 19)
+
+    def test_cli_writes_record(self) -> None:
+        _, answers = training_check.parse_quiz(self.QUIZ)
+        inputs = iter([answers[number][0] for number in sorted(answers)] + ["да"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = training_check.main(
+                [
+                    "--root",
+                    str(self.root),
+                    "--quiz",
+                    str(self.QUIZ),
+                    "--name",
+                    "Tester",
+                ],
+                input_func=lambda _prompt: next(inputs),
+            )
+        self.assertEqual(code, 0)
+        records = list((self.root / "docs" / "security" / "training").glob("*-knowledge-check.json"))
+        self.assertEqual(len(records), 1)
+        data = json.loads(records[0].read_text(encoding="utf-8"))
+        self.assertTrue(data["passed"])
+        self.assertEqual(data["correct"], 25)
+        self.assertEqual(data["participant"], "Tester")
+
+    def test_cli_failed_quiz_records_failure(self) -> None:
+        _, answers = training_check.parse_quiz(self.QUIZ)
+        wrong = {number: ("A" if answers[number][0] != "A" else "B") for number in range(1, 7)}
+        responses = [wrong.get(number, answers[number][0]) for number in sorted(answers)] + ["да"]
+        inputs = iter(responses)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = training_check.main(
+                [
+                    "--root",
+                    str(self.root),
+                    "--quiz",
+                    str(self.QUIZ),
+                    "--name",
+                    "Tester",
+                ],
+                input_func=lambda _prompt: next(inputs),
+            )
+        self.assertEqual(code, 1)
+        records = list((self.root / "docs" / "security" / "training").glob("*-knowledge-check.json"))
+        self.assertEqual(len(records), 1)
+        data = json.loads(records[0].read_text(encoding="utf-8"))
+        self.assertFalse(data["passed"])
+        self.assertEqual(data["correct"], 19)
 
 
 class GateTests(TempProject):
