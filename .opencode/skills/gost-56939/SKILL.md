@@ -89,7 +89,8 @@ pwsh -File "<repo>\tools\bootstrap.ps1" -Project "<проект>" -Name "<имя
 
 1. `tools/gost/gost.py` и `.gost/config.json` на месте; профиль, владелец, тесты заданы.
 2. `.gost/toolkit.json` фиксирует `source_commit` и `synced_at`; отсутствие — признак
-   ручной установки, обновите каркас через bootstrap `-Force`.
+   ручной установки, обновите каркас через bootstrap `-Force`. Исключение — канонический
+   репозиторий `<repo>`: он сам является источником каркаса.
 3. Проект — git-репозиторий; рабочее дерево понятно (чистое или изменения объяснены).
 4. Есть `SECURITY.md` и документы `docs/security/{ARCHITECTURE,THREAT-MODEL,`
    `SECURITY-REQUIREMENTS,TEST-REPORT,VULNERABILITY-REGISTER,CODE-REVIEW,ORG-POLICIES}.md`;
