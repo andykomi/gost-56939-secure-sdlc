@@ -12,6 +12,7 @@ docs/security/training/. Статусы артефактов 5.2.3.x он авт
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import re
@@ -142,6 +143,47 @@ def _default_participant(root: Path) -> str:
         return ""
 
 
+def build_config_patch(root: Path, evidence_relative: str) -> str:
+    """Готовит unified diff для .gost/config.json с привязкой 5.2.3.3/.4 к свидетельству."""
+    config_path = root / ".gost" / "config.json"
+    if not config_path.is_file():
+        return ""
+    try:
+        original = config_path.read_text(encoding="utf-8")
+        json.loads(original)
+    except (OSError, ValueError):
+        return ""
+    lines = original.splitlines(keepends=True)
+    kept: list[str] = []
+    inserted = False
+    for line in lines:
+        if re.match(r'^\s*"5\.2\.3\.[34]"\s*:', line):
+            continue
+        if not inserted and re.match(r'^\s*"5\.2\.3\.5"\s*:', line):
+            indent = line[: len(line) - len(line.lstrip())]
+            for key in ("5.2.3.3", "5.2.3.4"):
+                kept.append(f'{indent}"{key}": "{evidence_relative}",\n')
+            inserted = True
+        kept.append(line)
+    if not inserted:
+        return ""
+    updated = "".join(kept)
+    if updated == original:
+        return ""
+    try:
+        json.loads(updated)
+    except ValueError:
+        return ""
+    return "".join(
+        difflib.unified_diff(
+            original.splitlines(keepends=True),
+            updated.splitlines(keepends=True),
+            fromfile="a/.gost/config.json",
+            tofile="b/.gost/config.json",
+        )
+    )
+
+
 def _next_output(root: Path, relative: str, force: bool) -> Path:
     target = ensure_within(root, root / relative)
     if force or not target.exists():
@@ -166,6 +208,11 @@ def main(
     parser.add_argument("--name", default="")
     parser.add_argument("--output", default="")
     parser.add_argument("--force", action="store_true", help="перезаписать существующий файл результата")
+    parser.add_argument(
+        "--prepare-patch",
+        action="store_true",
+        help="при зачёте подготовить unified diff для .gost/config.json (файл не изменяется)",
+    )
     args = parser.parse_args(argv)
     root = args.root.resolve()
     quiz_path = Path(args.quiz)
@@ -205,6 +252,19 @@ def main(
     result["passed"] = bool(result["quiz_passed"] and practical)
     finished_at = _utc_now()
     quiz_bytes = quiz_path.read_bytes()
+    default_output = f"docs/security/training/{finished_at[:10]}-knowledge-check.json"
+    relative_output = args.output.strip() or default_output
+    try:
+        target = _next_output(root, relative_output, args.force)
+    except (GostError, OSError) as exc:
+        print(f"Ошибка пути результата: {exc}", file=sys.stderr)
+        return 2
+    rel_output = target.relative_to(root).as_posix()
+    journal_row = (
+        f"| {participant} | {PROGRAM_NAME} | {finished_at[:10]} | {finished_at[:10]} | "
+        f"{result['correct']}/{result['total']} ({result['score_percent']}%), "
+        f"{'зачёт' if result['passed'] else 'незачёт'} | `{rel_output}` |"
+    )
     record = {
         "tool": f"{TOOL_NAME} {TOOL_VERSION}",
         "program": PROGRAM_NAME,
@@ -222,6 +282,7 @@ def main(
         "correct": result["correct"],
         "score_percent": result["score_percent"],
         "wrong_questions": result["wrong_questions"],
+        "journal_row": journal_row,
         "result": "passed" if result["passed"] else "failed",
     }
 
@@ -235,22 +296,31 @@ def main(
         print("Практическая часть не подтверждена — итог не зачтён.")
     print("Итог: " + ("ЗАЧЁТ" if result["passed"] else "НЕ ЗАЧЁТ"))
 
-    default_output = f"docs/security/training/{finished_at[:10]}-knowledge-check.json"
-    relative_output = args.output.strip() or default_output
+    patch_rel = ""
+    if args.prepare_patch and result["passed"]:
+        patch_text = build_config_patch(root, rel_output)
+        if patch_text:
+            patch_path = target.with_name(target.stem + "-config.patch")
+            try:
+                patch_path = ensure_within(root, patch_path)
+                atomic_write_text(patch_path, patch_text)
+                patch_rel = patch_path.relative_to(root).as_posix()
+                record["config_patch"] = patch_rel
+            except (GostError, OSError) as exc:
+                print(f"Ошибка подготовки патча: {exc}", file=sys.stderr)
+        else:
+            print("Патч .gost/config.json не подготовлен: привязки уже настроены или файл отсутствует.")
     try:
-        target = _next_output(root, relative_output, args.force)
         atomic_write_text(target, json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     except (GostError, OSError) as exc:
         print(f"Ошибка записи результата: {exc}", file=sys.stderr)
         return 2
-    rel_output = target.relative_to(root).as_posix()
     print(f"\nРезультат записан: {rel_output}")
+    if patch_rel:
+        print(f"Патч для .gost/config.json подготовлен: {patch_rel}")
+        print("Примените его вручную после проверки: git apply <patch>")
     print("Строка для журнала обучения в docs/security/TRAINING.md:")
-    print(
-        f"| {participant} | {PROGRAM_NAME} | {record['date']} | {record['date']} | "
-        f"{record['correct']}/{record['total']} ({record['score_percent']}%), "
-        f"{'зачёт' if record['passed'] else 'незачёт'} | `{rel_output}` |"
-    )
+    print(journal_row)
     print("\nСтатусы 5.2.3.x автоматически не изменяются: закоммитьте результат и обновите")
     print("привязки в .gost/config.json после проверки.")
     return 0 if result["passed"] else 1

@@ -817,6 +817,52 @@ class TrainingCheckTests(TempProject):
         self.assertTrue(data["passed"])
         self.assertEqual(data["correct"], 25)
         self.assertEqual(data["participant"], "Tester")
+        self.assertIn("| Tester |", data["journal_row"])
+
+    def test_prepare_patch_on_pass(self) -> None:
+        self.write(
+            ".gost/config.json",
+            json.dumps(
+                {
+                    "organizational": {
+                        "5.2.3.1": "docs/security/TRAINING.md",
+                        "5.2.3.2": "docs/security/TRAINING.md",
+                        "5.2.3.5": "docs/security/TRAINING.md",
+                    }
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+        )
+        before = (self.root / ".gost/config.json").read_text(encoding="utf-8")
+        _, answers = training_check.parse_quiz(self.QUIZ)
+        inputs = iter([answers[number][0] for number in sorted(answers)] + ["да"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = training_check.main(
+                [
+                    "--root",
+                    str(self.root),
+                    "--quiz",
+                    str(self.QUIZ),
+                    "--name",
+                    "Tester",
+                    "--prepare-patch",
+                ],
+                input_func=lambda _prompt: next(inputs),
+            )
+        self.assertEqual(code, 0)
+        records = list((self.root / "docs" / "security" / "training").glob("*-knowledge-check.json"))
+        patches = list((self.root / "docs" / "security" / "training").glob("*-config.patch"))
+        self.assertEqual(len(records), 1)
+        self.assertEqual(len(patches), 1)
+        data = json.loads(records[0].read_text(encoding="utf-8"))
+        self.assertEqual(data["config_patch"], patches[0].relative_to(self.root).as_posix())
+        patch_text = patches[0].read_text(encoding="utf-8")
+        self.assertIn('+    "5.2.3.3": "docs/security/training/', patch_text)
+        self.assertIn('+    "5.2.3.4": "docs/security/training/', patch_text)
+        self.assertTrue(data["quiz_file"])
+        self.assertEqual((self.root / ".gost/config.json").read_text(encoding="utf-8"), before)
 
     def test_cli_failed_quiz_records_failure(self) -> None:
         _, answers = training_check.parse_quiz(self.QUIZ)
@@ -841,6 +887,7 @@ class TrainingCheckTests(TempProject):
         data = json.loads(records[0].read_text(encoding="utf-8"))
         self.assertFalse(data["passed"])
         self.assertEqual(data["correct"], 19)
+        self.assertFalse(list((self.root / "docs" / "security" / "training").glob("*-config.patch")))
 
 
 class GateTests(TempProject):
