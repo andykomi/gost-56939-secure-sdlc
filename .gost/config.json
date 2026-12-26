@@ -104,8 +104,8 @@
     "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
     "tool": "gost-build 1.0.0",
     "version": "1.0.0",
-    "commit": "c014cfea272dbf6543a845a7505e7e9fa452cdfc",
-    "archive_sha256": "a318e6683c6e73bc52e8633cb28473397d22e6805431fb722f9667439768a138",
+    "commit": "7296d12851c1307a772212826dbbc36653edce04",
+    "archive_sha256": "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
     "built_at": "2026-12-26",
     "reproducible": true,
     "maxAgeDays": 365
@@ -184,7 +184,7 @@
     "database_date": "2026-12-26",
     "scanned_at": "2026-12-26",
     "target": "dist/gost-56939-secure-sdlc.zip",
-    "target_sha256": "697408e3c90fc1124d7e89febe2252d3cb750a98b19d7e2c740f9331a6165887",
+    "target_sha256": "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
     "result": "clean",
     "maxAgeDays": 365
   },
@@ -204,7 +204,7 @@
     "fuzz_iterations": 5000,
     "fuzz_crashes": 0,
     "fuzz_hangs": 0,
-    "fuzz_covered_lines": 190,
+    "fuzz_covered_lines": 219,
     "cases": 11,
     "dynamic_crashes": 0,
     "dynamic_hangs": 0,

@@ -48,6 +48,13 @@
   `docs/security/build/2026-12-26-build.json`, отчёты `BUILD-AUDIT-REPORT.md` и
   `BUILD-REPRODUCIBILITY.md`; шлюз учитывает секцию `buildAudit`.
 
+- Исправлены находки финального ревью: полное обезличивание локальных путей в журналах
+  динамического анализа и Dr.Web, отключён fail-open для повреждённого `triage.json`,
+  журнал `docs/security/build/` и `SBOM.json` включены в `SHA256SUMS` и сканирование,
+  CI сохраняет скрытые отчёты (`include-hidden-files: true`) и запускает `gost-build`;
+  `TEST-REPORT.md` приведён в соответствие с закрытием 5.11; история переписана для
+  удаления локальных путей.
+
 ### Исправлено
 
 - В `docs/gost-56939/STANDARD-CONTENT.md` добавлены официальные примечания к 5.2, 5.9.2,

@@ -61,11 +61,11 @@ python tools/gost/gost.py gate --run-tests
 
 ### Шаг 2. Журнал сборки (5.13.3.4) и повторяемость (5.13.3.6) — выполнено
 
-1. Сборка выполнена командой `python tools/gost/build.py` из чистого коммита `c014cfe`:
+1. Сборка выполнена командой `python tools/gost/build.py` из чистого коммита `7296d12`:
    архив `dist/gost-56939-secure-sdlc.zip`, SHA-256
-   `a318e6683c6e73bc52e8633cb28473397d22e6805431fb722f9667439768a138`.
+   `216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca`.
 2. Журнал сохранён в `docs/security/build/2026-12-26-build.json` (SHA-256
-   `8f58559711ced0419035e71adca6d1fb99386613cc891173d8f6fe6bc9257a29`); в нём время
+   `fe243061dfb0f80eecdf06eeaa8a1b0693617ecb2171f44994c9c3f7e412ad79`); в нём время
    начала/завершения, коммит, версия, конфигурация, шаги, артефакт и события безопасности.
 3. Отчёты: `docs/security/BUILD-AUDIT-REPORT.md` и `docs/security/BUILD-REPRODUCIBILITY.md`.
 4. Две сборки из одного коммита дали идентичный SHA-256 (`reproducibility.identical = true`).
@@ -74,8 +74,9 @@ python tools/gost/gost.py gate --run-tests
 
 ### Шаг 3. Антивирусная проверка (5.17.3.5) — выполнено
 
-1. Проверен архив поставки `dist/gost-56939-secure-sdlc.zip` (коммит `ad79591`) и
-   распакованное дерево консольным сканером Dr.Web `dwscancl.exe`.
+1. Проверен архив поставки `dist/gost-56939-secure-sdlc.zip` (коммит `7296d12`, SHA-256
+   `216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca`) и
+   распакованное дерево консольным сканером Dr.Web `dwscancl.exe` (104 файла, чисто).
 2. Отчёт: `docs/security/ANTIVIRUS-REPORT.md`; журналы: `docs/security/antivirus/`.
 3. `gost-gate` учитывает отчёт через секцию `antivirus` в `.gost/config.json` и ставит
    `5.17.3.5 = P` при чистом результате, `F` при угрозах, `N` при проблемах с отчётом.

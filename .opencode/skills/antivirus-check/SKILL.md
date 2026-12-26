@@ -20,7 +20,7 @@ git rev-parse HEAD
 ```
 
 Распаковать архив во временный каталог, например
-`C:\Users\<user>\AppData\Local\Temp\opencode\av_scan_extract`.
+`$env:TEMP\gost-av\av_scan_extract`.
 
 ## 2. Запустить Dr.Web
 
@@ -28,13 +28,13 @@ git rev-parse HEAD
 Проверять действия `/A...:R` (Report) — сканер не должен лечить или удалять файлы.
 
 ```powershell
-$log = "C:\Users\<user>\AppData\Local\Temp\opencode\drweb_scan_report.txt"
+$log = "$env:TEMP\gost-av\drweb_scan_report.txt"
 
 & "C:\Program Files\DrWeb\dwscancl.exe" /BI /SLS `
   /AIN:R /AIC:R /ARW:R /ASU:R /AES:R /ADL:R /AHT:R /AJK:R /AML:R /AAR:R `
   /RP:$log "<путь-к-распакованному-дереву>"
 
-$log2 = "C:\Users\<user>\AppData\Local\Temp\opencode\drweb_scan_archive_report.txt"
+$log2 = "$env:TEMP\gost-av\drweb_scan_archive_report.txt"
 
 & "C:\Program Files\DrWeb\dwscancl.exe" /BI /SLS /AR `
   /AIN:R /AIC:R /ARW:R /ASU:R /AES:R /ADL:R /AHT:R /AJK:R /AML:R /AAR:R `

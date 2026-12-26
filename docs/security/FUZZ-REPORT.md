@@ -4,7 +4,7 @@
 - Инструмент: `gost-fuzz` 1.0.0 (`tools/gost/fuzz.py`), Python 3.15.2
 - Команда: `python tools/gost/fuzz.py --iterations 5000 --seed 20261226 --trace --json`
 - Журнал: `docs/security/dynamic/2026-12-26-fuzz.json`
-  (SHA-256 `457cad7769c9359440ab597f2b3738258f911cc0f666028af6a37b018b9390d4`)
+  (SHA-256 `e138c9e0c5a8a6dd22ee4779d048bf574961d1c09af13c89c49334b65bcf88ee`)
 
 ## Параметры и результаты
 
@@ -13,12 +13,12 @@
 | Seed | 20261226 |
 | Итераций | 5000 |
 | Распределение | config — 1250, triage — 1250, model — 1250, json — 1250 |
-| Начало / завершение (UTC) | 2026-12-26T16:57:27Z / 2026-12-26T16:58:03Z |
-| Длительность | 35,525 с |
+| Начало / завершение (UTC) | 2026-12-26T18:16:59Z / 2026-12-26T18:17:29Z |
+| Длительность | 30,054 с |
 | Аварийные завершения | 0 |
 | Зависания | 0 |
 | Уникальных исходов обработки | 7 |
-| Покрыто строк кода `gostlib`/`gost.py` | 190 |
+| Покрыто строк кода `gostlib`/`gost.py` | 219 |
 
 Покрытые исходы: `config:ok`, `config:gost_error`, `triage:ok`, `triage:gost_error`,
 `model:ok`, `model:gost_error`, `json:ok`.

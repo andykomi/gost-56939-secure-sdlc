@@ -10,9 +10,9 @@
     "model": 1250,
     "json": 1250
   },
-  "started_at": "2026-12-26T16:57:27Z",
-  "finished_at": "2026-12-26T16:58:03Z",
-  "duration_seconds": 35.525,
+  "started_at": "2026-12-26T18:16:59Z",
+  "finished_at": "2026-12-26T18:17:29Z",
+  "duration_seconds": 30.054,
   "crashes": 0,
   "hangs": 0,
   "crash_samples": [],
@@ -26,5 +26,5 @@
     "triage:gost_error",
     "triage:ok"
   ],
-  "covered_lines": 190
+  "covered_lines": 219
 }
