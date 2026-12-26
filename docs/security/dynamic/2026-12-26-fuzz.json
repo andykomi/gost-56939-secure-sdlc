@@ -2,7 +2,7 @@
   "tool": "gost-fuzz",
   "version": "1.0.0",
   "python": "3.15.2",
-  "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2",
+  "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9",
   "seed": 20261226,
   "iterations": 5000,
   "targets": {
@@ -11,9 +11,9 @@
     "model": 1250,
     "json": 1250
   },
-  "started_at": "2026-12-26T18:33:39Z",
-  "finished_at": "2026-12-26T18:34:10Z",
-  "duration_seconds": 31.6,
+  "started_at": "2026-12-26T23:23:59Z",
+  "finished_at": "2026-12-26T23:24:32Z",
+  "duration_seconds": 33.232,
   "crashes": 0,
   "hangs": 0,
   "crash_samples": [],
@@ -27,5 +27,5 @@
     "triage:gost_error",
     "triage:ok"
   ],
-  "covered_lines": 219
+  "covered_lines": 220
 }

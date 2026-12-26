@@ -106,8 +106,8 @@
     "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
     "tool": "gost-build 1.0.0",
     "version": "1.0.0",
-    "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2",
-    "archive_sha256": "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
+    "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9",
+    "archive_sha256": "febd72f054f8ae6da23685c074d5d03612019b596f9efa473317f2666c3e5d0d",
     "built_at": "2026-12-26",
     "reproducible": true,
     "maxAgeDays": 365
@@ -183,13 +183,13 @@
     ],
     "tool": "Dr.Web Security Space",
     "version": "12.6.20.11061",
-    "database_date": "2026-12-26",
-    "scanned_at": "2026-12-26",
+    "database_date": "2026-12-27",
+    "scanned_at": "2026-12-27",
     "target": "dist/gost-56939-secure-sdlc.zip",
-    "target_sha256": "8049c554f733846f7c10a80ce544cd03e215556117c8f2c1c5d86e0dcd681081",
+    "target_sha256": "febd72f054f8ae6da23685c074d5d03612019b596f9efa473317f2666c3e5d0d",
     "result": "clean",
     "maxAgeDays": 365,
-    "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2"
+    "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9"
   },
   "dynamicAnalysis": {
     "enabled": true,
@@ -207,13 +207,13 @@
     "fuzz_iterations": 5000,
     "fuzz_crashes": 0,
     "fuzz_hangs": 0,
-    "fuzz_covered_lines": 219,
+    "fuzz_covered_lines": 220,
     "cases": 11,
     "dynamic_crashes": 0,
     "dynamic_hangs": 0,
-    "scanned_at": "2026-12-26",
+    "scanned_at": "2026-12-27",
     "maxAgeDays": 365,
-    "commit": "c653060c2292a5cd6a5e083d5a4eebf297b73ba2"
+    "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9"
   },
   "sbom": {
     "enabled": true,
