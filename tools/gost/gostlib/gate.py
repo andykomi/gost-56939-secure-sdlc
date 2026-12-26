@@ -15,6 +15,7 @@ from typing import Any
 from . import __version__
 from . import antivirus as antivirus_mod
 from . import deps as deps_mod
+from . import dynamic as dynamic_mod
 from . import sast as sast_mod
 from . import sbom as sbom_mod
 from . import secrets as secrets_mod
@@ -233,6 +234,7 @@ def _manifest(
     source_result: dict,
     org: dict,
     antivirus_result: dict,
+    dynamic_result: dict,
     release_version: str,
 ) -> dict[str, Any]:
     manifest = empty_manifest(str(cfg.get("project", {}).get("name") or root.name))
@@ -376,6 +378,14 @@ def _manifest(
 
     for artifact, state in org.get("states", {}).items():
         set_state(artifact, state, "организационный документ")
+
+    for artifact, item in (dynamic_result.get("states") or {}).items():
+        set_state(
+            artifact,
+            item.get("state", "N"),
+            item.get("note", "динамический анализ не выполнялся"),
+            item.get("ref", ""),
+        )
 
     if release_version:
         set_state("5.21.3.2", "P", f"выпуск {release_version}", f"releases/{release_version}.md")
@@ -533,6 +543,13 @@ def _render_markdown(
     antivirus = result.get("antivirus", {})
     add(f"| Антивирус | {'PASS' if antivirus.get('state') == 'P' else ('FAIL' if antivirus.get('enabled') else 'N/A')} | "
         f"{_md(antivirus.get('note', ''))} |")
+    dynamic = result.get("dynamicAnalysis", {})
+    dynamic_states = [item.get("state") for item in (dynamic.get("states") or {}).values()]
+    dynamic_state = "PASS" if dynamic_states and all(s == "P" for s in dynamic_states) else (
+        "FAIL" if dynamic.get("problems") else "N/A"
+    )
+    add(f"| Динамический анализ и фаззинг | {dynamic_state} | "
+        f"{_md(dynamic.get('summary', {}).get('scanned_at', '') if dynamic.get('enabled') else 'не выполнялся')} |")
     add(f"| Тесты | {'PASS' if result['tests'].get('ok') else ('FAIL' if result['tests'].get('ran') else 'N/A')} | "
         f"{_md(result['tests'].get('note', ''))} |")
     add(f"| SBOM | {'PASS' if result['sbom'].get('enabled') and not result['sbom'].get('errors') else 'FAIL'} | "
@@ -704,6 +721,7 @@ def run(
     }
     sbom_result = sbom_mod.write(root, cfg, deps_result.get("components", []))
     antivirus_result = antivirus_mod.check(root, cfg)
+    dynamic_result = dynamic_mod.check(root, cfg)
     sbom_errors = []
     if sbom_result.get("enabled") and cfg.get("sbom", {}).get("require", True):
         try:
@@ -730,6 +748,8 @@ def run(
         blockers.append(f"Зависимости: блокирующих проблем {len(deps_result['blocking'])}")
     if antivirus_result.get("problems"):
         blockers.append("Антивирусная проверка: " + "; ".join(antivirus_result["problems"]))
+    if dynamic_result.get("problems"):
+        blockers.append("Динамический анализ: " + "; ".join(dynamic_result["problems"]))
     if tests_result.get("ran") and not tests_result.get("ok"):
         blockers.append("Тесты завершились с ошибкой")
     if tests_result.get("required") and not tests_result.get("ran"):
@@ -780,6 +800,7 @@ def run(
         source_result,
         org,
         antivirus_result,
+        dynamic_result,
         release or "",
     )
     evidence = model.evaluate(manifest, [x.get("process") for x in cfg.get("scope", {}).get("exclude", [])])
@@ -798,6 +819,7 @@ def run(
         "sast": sast_result,
         "deps": deps_result,
         "antivirus": antivirus_result,
+        "dynamicAnalysis": dynamic_result,
         "tests": tests_result,
         "sbom": sbom_result,
         "source": source_result,

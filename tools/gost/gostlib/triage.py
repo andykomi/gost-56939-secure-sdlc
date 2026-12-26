@@ -80,6 +80,12 @@ def _entry(kind: str, index: int, raw: dict, verdicts: tuple[str, ...], today: d
     if kind == "sast":
         if not raw.get("rule"):
             raise GostError(f"{where}: не указано правило (rule)")
+        line = None
+        if raw.get("line") is not None:
+            try:
+                line = int(raw["line"])
+            except (TypeError, ValueError) as exc:
+                raise GostError(f"{where}: line должно быть целым числом") from exc
         return Entry(
             kind,
             verdict,
@@ -87,7 +93,7 @@ def _entry(kind: str, index: int, raw: dict, verdicts: tuple[str, ...], today: d
             owner,
             rule=str(raw.get("rule", "*")),
             path=str(raw.get("path", "*")),
-            line=int(raw["line"]) if raw.get("line") is not None else None,
+            line=line,
             until=until,
         )
     if kind == "secret":
@@ -106,6 +112,8 @@ def _entry(kind: str, index: int, raw: dict, verdicts: tuple[str, ...], today: d
     ids = raw.get("ids") or ([raw["id"]] if raw.get("id") else [])
     if not ids:
         raise GostError(f"{where}: не указан идентификатор уязвимости (id/ids)")
+    if not isinstance(ids, list):
+        ids = [ids]
     return Entry(
         kind,
         verdict,
@@ -131,12 +139,20 @@ class Triage:
             raise GostError(f"{path}: ожидается JSON-объект")
         today = dt.date.fromisoformat(today_iso())
         entries: list[Entry] = []
-        for index, raw in enumerate(data.get("sast") or []):
-            entries.append(_entry("sast", index, raw, SAST_VERDICTS, today))
-        for index, raw in enumerate(data.get("secrets") or []):
-            entries.append(_entry("secret", index, raw, SECRET_VERDICTS, today))
-        for index, raw in enumerate(data.get("dependencies") or []):
-            entries.append(_entry("dependency", index, raw, DEP_VERDICTS, today))
+        for kind, verdicts in (
+            ("sast", SAST_VERDICTS),
+            ("secrets", SECRET_VERDICTS),
+            ("dependencies", DEP_VERDICTS),
+        ):
+            raw_items = data.get(kind)
+            if raw_items is None:
+                continue
+            if not isinstance(raw_items, list):
+                raise GostError(f"{path}: {kind} должен быть массивом")
+            for index, raw in enumerate(raw_items):
+                if not isinstance(raw, dict):
+                    raise GostError(f"{kind}[{index}]: ожидается JSON-объект")
+                entries.append(_entry(kind, index, raw, verdicts, today))
         return cls(entries, path)
 
     def _match(self, kind: str, predicate, today: dt.date) -> tuple[Entry | None, list[Entry]]:

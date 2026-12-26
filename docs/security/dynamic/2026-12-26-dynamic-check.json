@@ -1,0 +1,101 @@
+{
+  "tool": "gost-dynamic-check",
+  "version": "1.0.0",
+  "python": "3.15.2",
+  "started_at": "2026-12-26T16:57:27Z",
+  "finished_at": "2026-12-26T16:57:31Z",
+  "duration_seconds": 3.175,
+  "cases": 11,
+  "crashes": 0,
+  "hangs": 0,
+  "results": [
+    {
+      "name": "baseline_version",
+      "expected": "ok",
+      "status": "ok",
+      "returncode": 0,
+      "duration_seconds": 0.315,
+      "stderr": ""
+    },
+    {
+      "name": "config_truncated",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.283,
+      "stderr": "Ошибка: <home>\\AppData\\Local\\Temp\\gost-dynamic-_k1kv38o\\.gost\\config.json: не удалось прочитать JSON: Expecting property name enclosed in double quotes: line 1 column 34 (char 33)"
+    },
+    {
+      "name": "config_wrong_project_type",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.279,
+      "stderr": "Ошибка: project: ожидается JSON-объект"
+    },
+    {
+      "name": "config_scope_exclude_not_list",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.288,
+      "stderr": "Ошибка: scope.exclude: ожидается массив объектов"
+    },
+    {
+      "name": "config_antivirus_bad_type",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.273,
+      "stderr": "Ошибка: antivirus: ожидается JSON-объект"
+    },
+    {
+      "name": "config_large_unknown_field",
+      "expected": "ok",
+      "status": "ok",
+      "returncode": 0,
+      "duration_seconds": 0.285,
+      "stderr": ""
+    },
+    {
+      "name": "model_truncated",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.273,
+      "stderr": "Ошибка: Не удалось прочитать модель <home>\\AppData\\Local\\Temp\\gost-dynamic-9xfo8lr4\\compliance\\model\\gost-r-56939-2024.json: Expecting value: line 1 column 16 (char 15)"
+    },
+    {
+      "name": "model_processes_not_list",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.279,
+      "stderr": "Ошибка: Модель.processes: ожидается массив"
+    },
+    {
+      "name": "model_process_without_id",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.282,
+      "stderr": "Ошибка: processes[0]: отсутствует поле id"
+    },
+    {
+      "name": "triage_wrong_type",
+      "expected": "error",
+      "status": "expected_error",
+      "returncode": 2,
+      "duration_seconds": 0.273,
+      "stderr": "Ошибка: <home>\\AppData\\Local\\Temp\\gost-dynamic-xblypm96\\.gost\\triage.json: sast должен быть массивом"
+    },
+    {
+      "name": "session_path_traversal_title",
+      "expected": "ok",
+      "status": "ok",
+      "returncode": 0,
+      "duration_seconds": 0.294,
+      "stderr": ""
+    }
+  ]
+}

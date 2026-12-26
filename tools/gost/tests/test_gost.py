@@ -18,6 +18,7 @@ sys.path.insert(0, str(TOOL_DIR))
 import gost  # noqa: E402
 from gostlib import antivirus as antivirus_mod  # noqa: E402
 from gostlib import deps as deps_mod  # noqa: E402
+from gostlib import dynamic as dynamic_mod  # noqa: E402
 from gostlib import sast as sast_mod  # noqa: E402
 from gostlib import sbom as sbom_mod  # noqa: E402
 from gostlib import secrets as secrets_mod  # noqa: E402
@@ -486,6 +487,94 @@ class AntivirusTests(TempProject):
         self.assertTrue(any("не найден" in item for item in result["problems"]))
 
 
+class DynamicAnalysisTests(TempProject):
+    def _config(self) -> dict:
+        today = dt.date.today().isoformat()
+        self.write(
+            "docs/security/DYNAMIC-ANALYSIS.md",
+            "Python 3.15.2\ngost-dynamic-check 1.0.0\ngost-fuzz 1.0.0\n" + today + "\n",
+        )
+        self.write(
+            "docs/security/DYNAMIC-ANALYSIS-REPORT.md",
+            "gost-dynamic-check\n" + today + "\n",
+        )
+        self.write(
+            "docs/security/FUZZ-REPORT.md",
+            "gost-fuzz\nseed 20261226\niterations 5000\n" + today + "\n",
+        )
+        self.write(
+            "docs/security/dynamic/dynamic.json",
+            json.dumps({"tool": "gost-dynamic-check", "cases": 11, "crashes": 0, "hangs": 0}),
+        )
+        self.write(
+            "docs/security/dynamic/fuzz.json",
+            json.dumps(
+                {
+                    "tool": "gost-fuzz",
+                    "seed": 20261226,
+                    "iterations": 5000,
+                    "crashes": 0,
+                    "hangs": 0,
+                    "covered_lines": 190,
+                }
+            ),
+        )
+        cfg = copy.deepcopy(DEFAULTS)
+        cfg["dynamicAnalysis"].update(
+            {
+                "enabled": True,
+                "tools_report": "docs/security/DYNAMIC-ANALYSIS.md",
+                "dynamic_report": "docs/security/DYNAMIC-ANALYSIS-REPORT.md",
+                "fuzz_report": "docs/security/FUZZ-REPORT.md",
+                "dynamic_log": "docs/security/dynamic/dynamic.json",
+                "fuzz_log": "docs/security/dynamic/fuzz.json",
+                "tools": ["Python 3.15.2", "gost-dynamic-check 1.0.0", "gost-fuzz 1.0.0"],
+                "fuzz_seed": 20261226,
+                "fuzz_iterations": 5000,
+                "fuzz_crashes": 0,
+                "fuzz_hangs": 0,
+                "fuzz_covered_lines": 190,
+                "cases": 11,
+                "dynamic_crashes": 0,
+                "dynamic_hangs": 0,
+                "scanned_at": today,
+            }
+        )
+        return cfg
+
+    def test_clean_reports_mark_p(self) -> None:
+        result = dynamic_mod.check(self.root, self._config())
+        self.assertEqual(result["problems"], [])
+        for artifact in ("5.11.3.2", "5.11.3.5", "5.11.3.6"):
+            self.assertEqual(result["states"][artifact]["state"], "P")
+
+    def test_crashes_mark_f(self) -> None:
+        cfg = self._config()
+        cfg["dynamicAnalysis"]["fuzz_crashes"] = 1
+        self.write(
+            "docs/security/dynamic/fuzz.json",
+            json.dumps(
+                {
+                    "seed": 20261226,
+                    "iterations": 5000,
+                    "crashes": 1,
+                    "hangs": 0,
+                    "covered_lines": 190,
+                }
+            ),
+        )
+        result = dynamic_mod.check(self.root, cfg)
+        self.assertEqual(result["states"]["5.11.3.6"]["state"], "F")
+        self.assertTrue(result["problems"])
+
+    def test_missing_report_marks_n(self) -> None:
+        cfg = self._config()
+        cfg["dynamicAnalysis"]["fuzz_report"] = "docs/security/missing.md"
+        result = dynamic_mod.check(self.root, cfg)
+        self.assertEqual(result["states"]["5.11.3.6"]["state"], "N")
+        self.assertTrue(any("не найден" in item for item in result["problems"]))
+
+
 class GateTests(TempProject):
     def test_init_and_gate_pass(self) -> None:
         self.assertEqual(self.init_project(), 0)
@@ -526,6 +615,45 @@ class GateTests(TempProject):
         result = gost.gate_mod.run(self.root)
         self.assertTrue(result["ok"], result["blockers"])
         self.assertEqual(result["manifest"]["artifacts"]["5.17.3.5"]["state"], "P")
+
+    def test_dynamic_analysis_marks_5_11_p(self) -> None:
+        self.assertEqual(self.init_project(), 0)
+        today = dt.date.today().isoformat()
+        self.write("docs/security/DYNAMIC-ANALYSIS.md", "Python 3.15.2\ngost-dynamic-check 1.0.0\ngost-fuzz 1.0.0\n" + today)
+        self.write("docs/security/DYNAMIC-ANALYSIS-REPORT.md", "gost-dynamic-check\n" + today)
+        self.write("docs/security/FUZZ-REPORT.md", "gost-fuzz\nseed 20261226\niterations 5000\n" + today)
+        self.write("docs/security/dynamic/dynamic.json", json.dumps({"cases": 11, "crashes": 0, "hangs": 0}))
+        self.write(
+            "docs/security/dynamic/fuzz.json",
+            json.dumps({"seed": 20261226, "iterations": 5000, "crashes": 0, "hangs": 0, "covered_lines": 190}),
+        )
+        cfg_path = self.root / ".gost/config.json"
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        data["dynamicAnalysis"] = {
+            "enabled": True,
+            "tools_report": "docs/security/DYNAMIC-ANALYSIS.md",
+            "dynamic_report": "docs/security/DYNAMIC-ANALYSIS-REPORT.md",
+            "fuzz_report": "docs/security/FUZZ-REPORT.md",
+            "dynamic_log": "docs/security/dynamic/dynamic.json",
+            "fuzz_log": "docs/security/dynamic/fuzz.json",
+            "tools": ["Python 3.15.2", "gost-dynamic-check 1.0.0", "gost-fuzz 1.0.0"],
+            "fuzz_seed": 20261226,
+            "fuzz_iterations": 5000,
+            "fuzz_crashes": 0,
+            "fuzz_hangs": 0,
+            "fuzz_covered_lines": 190,
+            "cases": 11,
+            "dynamic_crashes": 0,
+            "dynamic_hangs": 0,
+            "scanned_at": today,
+        }
+        cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        result = gost.gate_mod.run(self.root)
+        self.assertTrue(result["ok"], result["blockers"])
+        for artifact in ("5.11.3.2", "5.11.3.5", "5.11.3.6"):
+            self.assertEqual(result["manifest"]["artifacts"][artifact]["state"], "P")
+        process = next(p for p in result["evidence"]["processes"] if p["id"] == "5.11")
+        self.assertEqual(process["status"], "confirmed")
 
     def test_expired_triage_blocks_gate(self) -> None:
         self.assertEqual(self.init_project(), 0)

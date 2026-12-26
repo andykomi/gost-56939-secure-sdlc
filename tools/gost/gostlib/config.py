@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 from typing import Any
 
-from .util import GostError, load_json, write_json
+from .util import GostError, write_json
 
 PROFILES = ("P0", "P1", "P2", "P3")
 
@@ -124,6 +125,25 @@ DEFAULTS: dict[str, Any] = {
         "result": "",
         "maxAgeDays": 365,
     },
+    "dynamicAnalysis": {
+        "enabled": False,
+        "tools_report": "",
+        "dynamic_report": "",
+        "fuzz_report": "",
+        "dynamic_log": "",
+        "fuzz_log": "",
+        "tools": [],
+        "fuzz_seed": 0,
+        "fuzz_iterations": 0,
+        "fuzz_crashes": 0,
+        "fuzz_hangs": 0,
+        "fuzz_covered_lines": 0,
+        "cases": 0,
+        "dynamic_crashes": 0,
+        "dynamic_hangs": 0,
+        "scanned_at": "",
+        "maxAgeDays": 365,
+    },
     "sbom": {
         "enabled": True,
         "require": True,
@@ -172,7 +192,13 @@ def _merge(base: dict, override: dict) -> dict:
 def load_config(root: Path) -> dict:
     """Читает .gost/config.json поверх значений по умолчанию."""
     path = root / ".gost" / "config.json"
-    data = load_json(path, {})
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise GostError(f"{path}: не удалось прочитать JSON: {exc}") from exc
+    else:
+        data = {}
     if not isinstance(data, dict):
         raise GostError(f"{path}: ожидается JSON-объект")
     cfg = _merge(DEFAULTS, data)
@@ -189,8 +215,18 @@ def save_config(root: Path, cfg: dict) -> Path:
     return path
 
 
+def _object(cfg: dict, key: str, *, required: bool = False) -> dict:
+    value = cfg.get(key)
+    if value is None and not required:
+        return {}
+    if not isinstance(value, dict):
+        raise GostError(f"{key}: ожидается JSON-объект")
+    return value
+
+
 def profile(cfg: dict) -> str:
-    value = str(cfg.get("project", {}).get("profile", "P2")).upper()
+    project = _object(cfg, "project", required=True)
+    value = str(project.get("profile", "P2")).upper()
     if value not in PROFILES:
         raise GostError(f"Неизвестный профиль {value}; допустимо: {', '.join(PROFILES)}")
     return value
@@ -198,6 +234,8 @@ def profile(cfg: dict) -> str:
 
 def required_artifacts(cfg: dict) -> list[str]:
     configured = cfg.get("requiredArtifacts") or []
+    if not isinstance(configured, list):
+        raise GostError("requiredArtifacts: ожидается массив путей")
     if configured:
         return [str(x) for x in configured]
     return list(PROFILE_REQUIRED[profile(cfg)])
@@ -205,25 +243,75 @@ def required_artifacts(cfg: dict) -> list[str]:
 
 def validate_config(cfg: dict) -> None:
     profile(cfg)
-    for item in cfg.get("scope", {}).get("exclude", []) or []:
+    scope = _object(cfg, "scope")
+    excluded = scope.get("exclude") or []
+    if not isinstance(excluded, list):
+        raise GostError("scope.exclude: ожидается массив объектов")
+    for item in excluded:
+        if not isinstance(item, dict):
+            raise GostError("scope.exclude: элемент должен быть JSON-объектом")
         process = str(item.get("process", ""))
         if not process.startswith("5."):
             raise GostError(f"scope.exclude: некорректный номер процесса {process!r}")
         if not str(item.get("reason", "")).strip():
             raise GostError(f"scope.exclude: процесс {process} исключён без обоснования")
     for key in ("tests", "build"):
-        command = cfg.get(key, {}).get("command") or []
+        section = _object(cfg, key)
+        command = section.get("command") or []
         if command and (not isinstance(command, list) or not all(isinstance(x, str) for x in command)):
             raise GostError(f"{key}.command: ожидается массив строк (без shell)")
     for key in ("secretScan", "sast", "deps"):
-        fail_on = cfg.get(key, {}).get("failOn", "high")
+        section = _object(cfg, key)
+        fail_on = section.get("failOn", "high")
         if fail_on not in SEVERITY_ORDER:
             raise GostError(f"{key}.failOn: {fail_on!r}; допустимо: {', '.join(SEVERITY_ORDER)}")
-    for artifact, ref in (cfg.get("organizational") or {}).items():
+    organizational = cfg.get("organizational") or {}
+    if not isinstance(organizational, dict):
+        raise GostError("organizational: ожидается JSON-объект")
+    for artifact, ref in organizational.items():
         if not str(artifact).startswith("5."):
             raise GostError(f"organizational: некорректный номер артефакта {artifact!r}")
         if not str(ref).strip():
             raise GostError(f"organizational: для {artifact} не указан документ")
+    dynamic = cfg.get("dynamicAnalysis") or {}
+    if not isinstance(dynamic, dict):
+        raise GostError("dynamicAnalysis: ожидается JSON-объект")
+    if dynamic.get("enabled"):
+        for field in (
+            "tools_report",
+            "dynamic_report",
+            "fuzz_report",
+            "dynamic_log",
+            "fuzz_log",
+            "tools",
+            "fuzz_seed",
+            "fuzz_iterations",
+            "fuzz_crashes",
+            "fuzz_hangs",
+            "fuzz_covered_lines",
+            "cases",
+            "dynamic_crashes",
+            "dynamic_hangs",
+            "scanned_at",
+        ):
+            value = dynamic.get(field)
+            if value is None or (isinstance(value, str) and not value.strip()):
+                raise GostError(f"dynamicAnalysis.{field}: обязательное поле при enabled=true")
+        if not isinstance(dynamic.get("tools"), list) or not dynamic.get("tools"):
+            raise GostError("dynamicAnalysis.tools: ожидается непустой массив строк")
+        for field in (
+            "fuzz_seed",
+            "fuzz_iterations",
+            "fuzz_crashes",
+            "fuzz_hangs",
+            "fuzz_covered_lines",
+            "cases",
+            "dynamic_crashes",
+            "dynamic_hangs",
+        ):
+            if not isinstance(dynamic.get(field), int):
+                raise GostError(f"dynamicAnalysis.{field}: ожидается целое число")
+
     antivirus = cfg.get("antivirus") or {}
     if not isinstance(antivirus, dict):
         raise GostError("antivirus: ожидается JSON-объект")

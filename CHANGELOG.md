@@ -39,6 +39,11 @@
   и журналы в `docs/security/antivirus/`; `gost-gate` учитывает секцию `antivirus`
   в `.gost/config.json` и подтверждает `5.17.3.5`.
 
+- Динамический анализ и фаззинг (5.11.3.2/.5/.6): `tools/gost/dynamic_check.py`,
+  `tools/gost/fuzz.py`, отчёты `DYNAMIC-ANALYSIS.md`, `DYNAMIC-ANALYSIS-REPORT.md`,
+  `FUZZ-REPORT.md`; шлюз учитывает секцию `dynamicAnalysis` и исправлена валидация
+  некорректного JSON в `config.py`, `model.py`, `triage.py`.
+
 ### Исправлено
 
 - В `docs/gost-56939/STANDARD-CONTENT.md` добавлены официальные примечания к 5.2, 5.9.2,

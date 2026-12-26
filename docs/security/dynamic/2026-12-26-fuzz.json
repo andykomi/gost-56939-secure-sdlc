@@ -1,0 +1,30 @@
+{
+  "tool": "gost-fuzz",
+  "version": "1.0.0",
+  "python": "3.15.2",
+  "seed": 20261226,
+  "iterations": 5000,
+  "targets": {
+    "config": 1250,
+    "triage": 1250,
+    "model": 1250,
+    "json": 1250
+  },
+  "started_at": "2026-12-26T16:57:27Z",
+  "finished_at": "2026-12-26T16:58:03Z",
+  "duration_seconds": 35.525,
+  "crashes": 0,
+  "hangs": 0,
+  "crash_samples": [],
+  "unique_outcomes": 7,
+  "outcomes": [
+    "config:gost_error",
+    "config:ok",
+    "json:ok",
+    "model:gost_error",
+    "model:ok",
+    "triage:gost_error",
+    "triage:ok"
+  ],
+  "covered_lines": 190
+}

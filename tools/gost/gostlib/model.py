@@ -132,39 +132,73 @@ class Model:
     """Загруженная модель стандарта с проверкой целостности."""
 
     def __init__(self, data: dict, source: Path | None = None):
+        if not isinstance(data, dict):
+            raise GostError("Модель: ожидается JSON-объект")
         self.data = data
         self.source = source
-        self.standard: dict = data.get("standard", {})
+        standard = data.get("standard")
+        if standard is not None and not isinstance(standard, dict):
+            raise GostError("Модель: поле standard должно быть объектом")
+        self.standard: dict = standard or {}
         self.version: str = str(data.get("model_version", ""))
         self.processes: list[Process] = []
         self.annex: list[Process] = []
+
+        def as_list(value: Any, where: str) -> list[Any]:
+            if value is None:
+                return []
+            if not isinstance(value, list):
+                raise GostError(f"{where}: ожидается массив")
+            return value
+
+        def as_object(value: Any, where: str) -> dict[str, Any]:
+            if not isinstance(value, dict):
+                raise GostError(f"{where}: ожидается JSON-объект")
+            return value
+
+        def field(obj: dict[str, Any], name: str, where: str) -> Any:
+            if name not in obj:
+                raise GostError(f"{where}: отсутствует поле {name}")
+            return obj[name]
+
         for key, target, informative in (
             ("processes", self.processes, False),
             ("annex", self.annex, True),
         ):
-            for item in data.get(key, []) or []:
+            for index, raw_item in enumerate(as_list(data.get(key), f"Модель.{key}")):
+                where = f"{key}[{index}]"
+                item = as_object(raw_item, where)
                 proc = Process(
-                    id=str(item["id"]),
-                    title=str(item["title"]),
+                    id=str(field(item, "id", where)),
+                    title=str(field(item, "title", where)),
                     informative=informative or bool(item.get("informative", False)),
                 )
-                for req in item.get("requirements", []) or []:
+                for req_index, raw_req in enumerate(
+                    as_list(item.get("requirements"), f"{where}.requirements")
+                ):
+                    req_where = f"{where}.requirements[{req_index}]"
+                    req = as_object(raw_req, req_where)
+                    considers = as_list(req.get("considers"), f"{req_where}.considers")
                     proc.requirements.append(
                         Requirement(
-                            id=str(req["id"]),
-                            label=str(req["label"]),
-                            obligation=str(req["obligation"]),
+                            id=str(field(req, "id", req_where)),
+                            label=str(field(req, "label", req_where)),
+                            obligation=str(field(req, "obligation", req_where)),
                             process=proc.id,
-                            considers=tuple(str(x) for x in req.get("considers", []) or []),
+                            considers=tuple(str(x) for x in considers),
                             if_applicable=bool(req.get("if_applicable", False)),
                         )
                     )
-                for art in item.get("artifacts", []) or []:
+                for art_index, raw_art in enumerate(
+                    as_list(item.get("artifacts"), f"{where}.artifacts")
+                ):
+                    art_where = f"{where}.artifacts[{art_index}]"
+                    art = as_object(raw_art, art_where)
                     proc.artifacts.append(
                         Artifact(
-                            id=str(art["id"]),
-                            label=str(art["label"]),
-                            content=str(art["content"]),
+                            id=str(field(art, "id", art_where)),
+                            label=str(field(art, "label", art_where)),
+                            content=str(field(art, "content", art_where)),
                             process=proc.id,
                         )
                     )

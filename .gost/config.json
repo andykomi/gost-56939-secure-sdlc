@@ -175,6 +175,29 @@
     "result": "clean",
     "maxAgeDays": 365
   },
+  "dynamicAnalysis": {
+    "enabled": true,
+    "tools_report": "docs/security/DYNAMIC-ANALYSIS.md",
+    "dynamic_report": "docs/security/DYNAMIC-ANALYSIS-REPORT.md",
+    "fuzz_report": "docs/security/FUZZ-REPORT.md",
+    "dynamic_log": "docs/security/dynamic/2026-12-26-dynamic-check.json",
+    "fuzz_log": "docs/security/dynamic/2026-12-26-fuzz.json",
+    "tools": [
+      "Python 3.15.2",
+      "gost-dynamic-check 1.0.0",
+      "gost-fuzz 1.0.0"
+    ],
+    "fuzz_seed": 20261226,
+    "fuzz_iterations": 5000,
+    "fuzz_crashes": 0,
+    "fuzz_hangs": 0,
+    "fuzz_covered_lines": 190,
+    "cases": 11,
+    "dynamic_crashes": 0,
+    "dynamic_hangs": 0,
+    "scanned_at": "2026-12-26",
+    "maxAgeDays": 365
+  },
   "sbom": {
     "enabled": true,
     "require": true,
