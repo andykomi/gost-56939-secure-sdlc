@@ -6,10 +6,12 @@ import copy
 import datetime as dt
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
 TOOLKIT_ROOT = Path(__file__).resolve().parents[3]
@@ -25,6 +27,8 @@ from gostlib import sbom as sbom_mod  # noqa: E402
 from gostlib import secrets as secrets_mod  # noqa: E402
 from gostlib.config import DEFAULTS, validate_config  # noqa: E402
 from gostlib.model import Model, empty_manifest  # noqa: E402
+from gostlib import source as source_mod  # noqa: E402
+from gostlib import triage as triage_mod  # noqa: E402
 from gostlib.triage import Entry, Triage  # noqa: E402
 from gostlib.util import (  # noqa: E402
     GostError,
@@ -315,6 +319,25 @@ class SastTests(unittest.TestCase):
         self.assertTrue(any(item.rule == "js-child-exec" for item in findings))
 
 
+class SastExternalTests(TempProject):
+    def test_missing_external_report_is_blocker(self) -> None:
+        cfg = copy.deepcopy(DEFAULTS)
+        cfg["sast"]["external"] = [{"tool": "bandit", "path": "reports/bandit.json"}]
+        result = sast_mod.scan(self.root, cfg, Triage([]))
+        self.assertEqual(result["external"]["tools"], [])
+        self.assertTrue(result["external"]["missing"])
+
+        self.assertEqual(self.init_project(), 0)
+        cfg_path = self.root / ".gost/config.json"
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        data["sast"]["external"] = [{"tool": "bandit", "path": "reports/bandit.json"}]
+        cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        gate_result = gost.gate_mod.run(self.root)
+        self.assertFalse(gate_result["ok"])
+        self.assertTrue(any("внешних анализаторов" in item for item in gate_result["blockers"]))
+        self.assertEqual(gate_result["manifest"]["artifacts"]["5.10.3.4"]["state"], "F")
+
+
 class DependencyTests(TempProject):
     def test_inventory_and_unpinned(self) -> None:
         self.write("requirements.txt", "requests==2.31.0\nflask>=2.0\n")
@@ -466,25 +489,77 @@ class ConfigAndPathTests(TempProject):
         with self.assertRaises(GostError):
             ensure_within(self.root, self.root.parent / "outside.txt")
 
+    def test_max_age_overflow_rejected(self) -> None:
+        cfg = copy.deepcopy(DEFAULTS)
+        cfg["antivirus"].update(
+            {
+                "enabled": True,
+                "report": "docs/security/ANTIVIRUS-REPORT.md",
+                "logs": ["docs/security/antivirus/scan.txt"],
+                "tool": "Dr.Web",
+                "version": "12.0",
+                "database_date": dt.date.today().isoformat(),
+                "scanned_at": dt.date.today().isoformat(),
+                "target": "dist/app.zip",
+                "target_sha256": "a" * 64,
+                "commit": "a" * 40,
+                "result": "clean",
+                "maxAgeDays": float("inf"),
+            }
+        )
+        with self.assertRaises(GostError):
+            validate_config(cfg)
+
+    def test_source_git_status_failure_is_refuted(self) -> None:
+        orig = source_mod._git
+
+        def fake(root, args, timeout=120):  # type: ignore[no-untyped-def]
+            if args[:1] == ["status"]:
+                return subprocess.CompletedProcess(["git"], 128, b"", b"fatal: status failed")
+            if args[:1] == ["rev-parse"] and len(args) > 1 and args[1] == "--is-inside-work-tree":
+                return subprocess.CompletedProcess(["git"], 0, b"true\n", b"")
+            if args[:1] == ["rev-parse"] and len(args) > 1 and args[1] == "HEAD":
+                return subprocess.CompletedProcess(["git"], 0, b"d" * 40 + b"\n", b"")
+            if args[:1] == ["rev-parse"] and len(args) > 1 and args[1] == "HEAD^{tree}":
+                return subprocess.CompletedProcess(["git"], 0, b"e" * 40 + b"\n", b"")
+            if args[:1] == ["log"]:
+                return subprocess.CompletedProcess(["git"], 0, b"N\n", b"")
+            return subprocess.CompletedProcess(["git"], 0, b"", b"")
+
+        with mock.patch.object(source_mod, "_git", side_effect=fake):
+            result = source_mod.collect(self.root, {"source": {"requireClean": True}})
+        self.assertEqual(result["state_5_14_3_3"], "F")
+        self.assertTrue(any("status" in item for item in result["problems"]))
+        self.assertFalse(result["clean"])
+
 
 class AntivirusTests(TempProject):
     def _config(self) -> dict:
         sha = "a" * 64
+        commit = "a" * 40
+        today = dt.date.today().isoformat()
         self.write(
             "docs/security/ANTIVIRUS-REPORT.md",
-            f"Средство: Dr.Web\nSHA-256: {sha}\nРезультат: clean\n",
+            f"Средство: Dr.Web 12.0\nКоммит: {commit}\nДата: {today}\n"
+            f"Объект: app.zip\nSHA-256: {sha}\nРезультат: clean\n",
+        )
+        self.write(
+            "docs/security/antivirus/scan.txt",
+            "Scan session started\nTotal 1 file are clean\nThere are no infected objects detected\n",
         )
         cfg = copy.deepcopy(DEFAULTS)
         cfg["antivirus"].update(
             {
                 "enabled": True,
                 "report": "docs/security/ANTIVIRUS-REPORT.md",
+                "logs": ["docs/security/antivirus/scan.txt"],
                 "tool": "Dr.Web",
                 "version": "12.0",
-                "database_date": dt.date.today().isoformat(),
-                "scanned_at": dt.date.today().isoformat(),
+                "database_date": today,
+                "scanned_at": today,
                 "target": "dist/app.zip",
                 "target_sha256": sha,
+                "commit": commit,
                 "result": "clean",
             }
         )
@@ -514,31 +589,49 @@ class AntivirusTests(TempProject):
         self.assertEqual(result["state"], "N")
         self.assertTrue(any("не найден" in item for item in result["problems"]))
 
+    def test_missing_logs_are_problems(self) -> None:
+        cfg = self._config()
+        cfg["antivirus"]["logs"] = []
+        result = antivirus_mod.check(self.root, cfg)
+        self.assertEqual(result["state"], "N")
+        self.assertTrue(any("logs" in item for item in result["problems"]))
+
+    def test_log_without_clean_marker_is_problem(self) -> None:
+        cfg = self._config()
+        self.write("docs/security/antivirus/scan.txt", "Scan session started\n")
+        result = antivirus_mod.check(self.root, cfg)
+        self.assertEqual(result["state"], "N")
+        self.assertTrue(any("подтверждения чистого результата" in item for item in result["problems"]))
+
 
 class DynamicAnalysisTests(TempProject):
     def _config(self) -> dict:
         today = dt.date.today().isoformat()
+        commit = "b" * 40
         self.write(
             "docs/security/DYNAMIC-ANALYSIS.md",
             "Python 3.15.2\ngost-dynamic-check 1.0.0\ngost-fuzz 1.0.0\n" + today + "\n",
         )
         self.write(
             "docs/security/DYNAMIC-ANALYSIS-REPORT.md",
-            "gost-dynamic-check\n" + today + "\n",
+            "gost-dynamic-check\n" + today + "\n" + commit + "\n",
         )
         self.write(
             "docs/security/FUZZ-REPORT.md",
-            "gost-fuzz\nseed 20261226\niterations 5000\n" + today + "\n",
+            "gost-fuzz\nseed 20261226\niterations 5000\n" + today + "\n" + commit + "\n",
         )
         self.write(
             "docs/security/dynamic/dynamic.json",
-            json.dumps({"tool": "gost-dynamic-check", "cases": 11, "crashes": 0, "hangs": 0}),
+            json.dumps(
+                {"tool": "gost-dynamic-check", "commit": commit, "cases": 11, "crashes": 0, "hangs": 0}
+            ),
         )
         self.write(
             "docs/security/dynamic/fuzz.json",
             json.dumps(
                 {
                     "tool": "gost-fuzz",
+                    "commit": commit,
                     "seed": 20261226,
                     "iterations": 5000,
                     "crashes": 0,
@@ -566,6 +659,7 @@ class DynamicAnalysisTests(TempProject):
                 "dynamic_crashes": 0,
                 "dynamic_hangs": 0,
                 "scanned_at": today,
+                "commit": commit,
             }
         )
         return cfg
@@ -696,18 +790,29 @@ class GateTests(TempProject):
     def test_antivirus_report_marks_5_17_3_5_p(self) -> None:
         self.assertEqual(self.init_project(), 0)
         sha = "b" * 64
-        self.write("docs/security/ANTIVIRUS-REPORT.md", f"Dr.Web\n{sha}\nclean\n")
+        commit = "b" * 40
+        today = dt.date.today().isoformat()
+        self.write(
+            "docs/security/ANTIVIRUS-REPORT.md",
+            f"Dr.Web 12.0\n{sha}\n{commit}\n{today}\napp.zip\nclean\n",
+        )
+        self.write(
+            "docs/security/antivirus/scan.txt",
+            "Scan session started\nTotal 1 file are clean\nThere are no infected objects detected\n",
+        )
         cfg_path = self.root / ".gost/config.json"
         data = json.loads(cfg_path.read_text(encoding="utf-8"))
         data["antivirus"] = {
             "enabled": True,
             "report": "docs/security/ANTIVIRUS-REPORT.md",
+            "logs": ["docs/security/antivirus/scan.txt"],
             "tool": "Dr.Web",
             "version": "12.0",
-            "database_date": dt.date.today().isoformat(),
-            "scanned_at": dt.date.today().isoformat(),
+            "database_date": today,
+            "scanned_at": today,
             "target": "dist/app.zip",
             "target_sha256": sha,
+            "commit": commit,
             "result": "clean",
         }
         cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -718,13 +823,29 @@ class GateTests(TempProject):
     def test_dynamic_analysis_marks_5_11_p(self) -> None:
         self.assertEqual(self.init_project(), 0)
         today = dt.date.today().isoformat()
-        self.write("docs/security/DYNAMIC-ANALYSIS.md", "Python 3.15.2\ngost-dynamic-check 1.0.0\ngost-fuzz 1.0.0\n" + today)
-        self.write("docs/security/DYNAMIC-ANALYSIS-REPORT.md", "gost-dynamic-check\n" + today)
-        self.write("docs/security/FUZZ-REPORT.md", "gost-fuzz\nseed 20261226\niterations 5000\n" + today)
-        self.write("docs/security/dynamic/dynamic.json", json.dumps({"cases": 11, "crashes": 0, "hangs": 0}))
+        commit = "c" * 40
+        self.write(
+            "docs/security/DYNAMIC-ANALYSIS.md",
+            "Python 3.15.2\ngost-dynamic-check 1.0.0\ngost-fuzz 1.0.0\n" + today,
+        )
+        self.write("docs/security/DYNAMIC-ANALYSIS-REPORT.md", "gost-dynamic-check\n" + today + "\n" + commit)
+        self.write("docs/security/FUZZ-REPORT.md", "gost-fuzz\nseed 20261226\niterations 5000\n" + today + "\n" + commit)
+        self.write(
+            "docs/security/dynamic/dynamic.json",
+            json.dumps({"commit": commit, "cases": 11, "crashes": 0, "hangs": 0}),
+        )
         self.write(
             "docs/security/dynamic/fuzz.json",
-            json.dumps({"seed": 20261226, "iterations": 5000, "crashes": 0, "hangs": 0, "covered_lines": 190}),
+            json.dumps(
+                {
+                    "commit": commit,
+                    "seed": 20261226,
+                    "iterations": 5000,
+                    "crashes": 0,
+                    "hangs": 0,
+                    "covered_lines": 190,
+                }
+            ),
         )
         cfg_path = self.root / ".gost/config.json"
         data = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -745,6 +866,7 @@ class GateTests(TempProject):
             "dynamic_crashes": 0,
             "dynamic_hangs": 0,
             "scanned_at": today,
+            "commit": commit,
         }
         cfg_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         result = gost.gate_mod.run(self.root)

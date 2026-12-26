@@ -158,6 +158,8 @@ function Copy-File([string]$Source, [string]$Relative) {
 Write-Step "Инструмент, шаблоны и модель стандарта"
 Copy-Tree -Source (Join-Path $ToolkitRoot "tools\gost") -Destination (Join-Path $Target "tools\gost")
 Copy-Tree -Source (Join-Path $ToolkitRoot "compliance") -Destination (Join-Path $Target "compliance")
+Copy-File -Source (Join-Path $ToolkitRoot "LICENSE") -Relative "LICENSE"
+Copy-File -Source (Join-Path $ToolkitRoot "NOTICE") -Relative "NOTICE"
 
 # --- 3. CI-шлюз ----------------------------------------------------------------
 Write-Step "CI-шлюз"

@@ -120,7 +120,7 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         else:
             try:
                 max_age = int(conf.get("maxAgeDays", 365))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 max_age = 365
                 shared.append("buildAudit.maxAgeDays: ожидается целое число")
             if max_age <= 0:

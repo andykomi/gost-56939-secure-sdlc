@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ REQUIRED_FIELDS = (
     "dynamic_crashes",
     "dynamic_hangs",
     "scanned_at",
+    "commit",
 )
 
 
@@ -124,6 +126,9 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         shared.append("dynamicAnalysis.fuzz_iterations: должно быть больше нуля")
     if cases <= 0:
         shared.append("dynamicAnalysis.cases: должно быть больше нуля")
+    commit = str(conf.get("commit", "")).strip()
+    if commit and not re.fullmatch(r"[0-9a-f]{40}", commit):
+        shared.append("dynamicAnalysis.commit: ожидается 40 hex-символов")
 
     today = dt.date.today()
     scanned_raw = str(conf.get("scanned_at", "")).strip()
@@ -138,7 +143,7 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         else:
             try:
                 max_age = int(conf.get("maxAgeDays", 365))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 max_age = 365
                 shared.append("dynamicAnalysis.maxAgeDays: ожидается целое число")
             if max_age <= 0:
@@ -167,8 +172,12 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     dynamic_text = _check_file(root, dynamic_report, "Отчёт динамического анализа", dynamic_problems)
     if dynamic_text and scanned_raw and scanned_raw not in dynamic_text:
         dynamic_problems.append("в отчёте динамического анализа не указана дата scanned_at")
+    if dynamic_text and commit and commit not in dynamic_text:
+        dynamic_problems.append("в отчёте динамического анализа не указан коммит из конфигурации")
     dynamic_log = _json_log(root, dynamic_log_ref, "Журнал динамического анализа", dynamic_problems)
     if dynamic_log:
+        if str(dynamic_log.get("commit", "")) != commit:
+            dynamic_problems.append("журнал динамического анализа: commit не совпадает с конфигурацией")
         if dynamic_log.get("crashes") != dynamic_crashes:
             dynamic_problems.append("журнал динамического анализа: crashes не совпадает с конфигурацией")
         if dynamic_log.get("hangs") != dynamic_hangs:
@@ -186,8 +195,12 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             fuzz_problems.append("в отчёте фаззинга не указано число итераций из конфигурации")
         if scanned_raw and scanned_raw not in fuzz_text:
             fuzz_problems.append("в отчёте фаззинга не указана дата scanned_at")
+        if commit and commit not in fuzz_text:
+            fuzz_problems.append("в отчёте фаззинга не указан коммит из конфигурации")
     fuzz_log = _json_log(root, fuzz_log_ref, "Журнал фаззинга", fuzz_problems)
     if fuzz_log:
+        if str(fuzz_log.get("commit", "")) != commit:
+            fuzz_problems.append("журнал фаззинга: commit не совпадает с конфигурацией")
         for key, value in (
             ("seed", seed),
             ("iterations", iterations),
@@ -227,5 +240,6 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             "dynamic_crashes": dynamic_crashes,
             "dynamic_hangs": dynamic_hangs,
             "scanned_at": scanned_raw,
+            "commit": commit,
         },
     }

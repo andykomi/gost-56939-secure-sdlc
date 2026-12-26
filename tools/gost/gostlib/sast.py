@@ -267,7 +267,7 @@ def _semgrep_findings(data: dict, fallback: str, warnings: list[str]) -> list[Sa
     return findings
 
 
-def load_external(root: Path, cfg: dict) -> tuple[list[SastFinding], list[str], list[str], list[str]]:
+def load_external(root: Path, cfg: dict) -> tuple[list[SastFinding], list[str], list[str], list[str], list[str]]:
     """Читает отчёты внешних анализаторов (Bandit, Semgrep) без запуска команд.
 
     Команды не выполняются: отчёт должен быть создан разработчиком или CI.
@@ -279,41 +279,49 @@ def load_external(root: Path, cfg: dict) -> tuple[list[SastFinding], list[str], 
     warnings: list[str] = []
     tools: list[str] = []
     files: list[str] = []
+    missing: list[str] = []
     for entry in entries:
         if not isinstance(entry, dict):
             warnings.append("sast.external: элемент должен быть объектом {tool, path}")
+            missing.append("sast.external")
             continue
         tool = str(entry.get("tool", "")).strip().lower()
         rel = str(entry.get("path", "")).strip()
         if tool not in EXTERNAL_SEVERITY:
             warnings.append(f"sast.external: неизвестный инструмент {tool!r}")
+            missing.append(tool or "unknown")
             continue
         if not rel:
             warnings.append(f"sast.external: для {tool} не указан путь отчёта")
+            missing.append(tool)
             continue
         try:
             path = ensure_within(root, root / rel)
         except GostError:
             warnings.append(f"sast.external: путь {rel} выходит за корень проекта")
+            missing.append(f"{tool}:{rel}")
             continue
-        tools.append(tool)
-        files.append(rel)
         if not path.is_file():
             warnings.append(f"sast.external: отчёт {rel} не найден")
+            missing.append(f"{tool}:{rel}")
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             warnings.append(f"sast.external: не удалось прочитать {rel}: {exc}")
+            missing.append(f"{tool}:{rel}")
             continue
         if not isinstance(data, dict):
             warnings.append(f"sast.external: {rel} должен содержать JSON-объект")
+            missing.append(f"{tool}:{rel}")
             continue
+        tools.append(tool)
+        files.append(rel)
         if tool == "bandit":
             findings.extend(_bandit_findings(data, rel, warnings))
         else:
             findings.extend(_semgrep_findings(data, rel, warnings))
-    return findings, warnings, tools, files
+    return findings, warnings, tools, files, missing
 
 
 def _triage_finding(finding: SastFinding, triage: Triage, path_hint: str) -> list[dict[str, Any]]:
@@ -381,7 +389,7 @@ def scan(root: Path, cfg: dict, triage: Triage, paths: Iterable[Path] | None = N
             expired.extend(stale)
         except OSError as exc:
             errors.append(f"{relative(root, path)}: {exc}")
-    external, external_warnings, tools, files = load_external(root, cfg)
+    external, external_warnings, tools, files, external_missing = load_external(root, cfg)
     for finding in external:
         expired.extend(_triage_finding(finding, triage, finding.path))
         if finding.verdict != "false_positive":
@@ -398,6 +406,7 @@ def scan(root: Path, cfg: dict, triage: Triage, paths: Iterable[Path] | None = N
             "files": files,
             "count": len(external),
             "warnings": external_warnings,
+            "missing": external_missing,
         },
         "blocking": [
             f.to_dict()

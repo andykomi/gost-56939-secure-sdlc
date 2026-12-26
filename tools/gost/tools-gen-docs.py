@@ -67,9 +67,15 @@ def main() -> int:
         "|---|---|---|---|---|",
     ]
     count = 0
+    count_process = 0
+    count_annex = 0
     for process in model.processes + model.annex:
         for artifact in process.artifacts:
             count += 1
+            if process.informative:
+                count_annex += 1
+            else:
+                count_process += 1
             evidence = EVIDENCE.get(artifact.id) or organizational.get(artifact.id, "не предъявлено")
             requirements = ", ".join(sorted(reverse.get(artifact.id, []))) or "—"
             label = artifact.label.replace("|", "\\|")
@@ -77,7 +83,10 @@ def main() -> int:
                 f"| {artifact.id} | {label} | {process.id} | {requirements} | {evidence} |"
             )
     lines.append("")
-    lines.append(f"Всего артефактов в модели: {count}.")
+    lines.append(
+        f"Всего артефактов в модели: {count} ({count_process} в процессах раздела 5 и "
+        f"{count_annex} в справочном приложении А)."
+    )
     (ROOT / "docs" / "gost-56939" / "ARTIFACT-REGISTER.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )

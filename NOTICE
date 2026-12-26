@@ -12,7 +12,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 This product includes data derived from the open model
 alexqzm/rbpo-evidence (model/gost-r-56939-2024.yaml):
 - author: Kuzmin, Alexander (ORCID 0000-0002-0393-412X);
-- license: Creative Commons Attribution 4.0 International (CC BY 4.0);
+- license: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/;
 - DOI: 10.5281/zenodo.24045219;
 - changes: YAML converted to JSON without changing structure; service fields added.
 

@@ -15,6 +15,7 @@ import hashlib
 import json
 import random
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -124,6 +125,20 @@ def _mutate(data: bytes, rng: random.Random) -> bytes:
     if rng.random() < 0.5:
         return _mutate_structured(data, rng)
     return _mutate_bytes(data, rng)
+
+
+def _git_commit() -> str:
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=10,
+        )
+        return completed.stdout.strip() if completed.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
 
 
 def _sha(data: bytes) -> str:
@@ -237,6 +252,7 @@ def main(argv: list[str] | None = None) -> int:
         "tool": TOOL_NAME,
         "version": TOOL_VERSION,
         "python": sys.version.split()[0],
+        "commit": _git_commit(),
         "seed": args.seed,
         "iterations": args.iterations,
         "targets": per_target,

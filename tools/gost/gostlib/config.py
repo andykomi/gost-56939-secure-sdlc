@@ -122,6 +122,7 @@ DEFAULTS: dict[str, Any] = {
         "scanned_at": "",
         "target": "",
         "target_sha256": "",
+        "commit": "",
         "result": "",
         "maxAgeDays": 365,
     },
@@ -142,6 +143,7 @@ DEFAULTS: dict[str, Any] = {
         "dynamic_crashes": 0,
         "dynamic_hangs": 0,
         "scanned_at": "",
+        "commit": "",
         "maxAgeDays": 365,
     },
     "buildAudit": {
@@ -306,6 +308,7 @@ def validate_config(cfg: dict) -> None:
             "dynamic_crashes",
             "dynamic_hangs",
             "scanned_at",
+            "commit",
         ):
             value = dynamic.get(field)
             if value is None or (isinstance(value, str) and not value.strip()):
@@ -346,7 +349,7 @@ def validate_config(cfg: dict) -> None:
             raise GostError("buildAudit.reproducible: ожидается true или false")
         try:
             max_age = int(build_audit.get("maxAgeDays", 365))
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise GostError("buildAudit.maxAgeDays: ожидается целое число") from exc
         if max_age <= 0:
             raise GostError("buildAudit.maxAgeDays: должно быть больше нуля")
@@ -364,18 +367,23 @@ def validate_config(cfg: dict) -> None:
             "target",
             "target_sha256",
             "result",
+            "commit",
         ):
             if not str(antivirus.get(field, "")).strip():
                 raise GostError(f"antivirus.{field}: обязательное поле при enabled=true")
         try:
             max_age = int(antivirus.get("maxAgeDays", 365))
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise GostError("antivirus.maxAgeDays: ожидается целое число") from exc
         if max_age <= 0:
             raise GostError("antivirus.maxAgeDays: должно быть больше нуля")
         logs = antivirus.get("logs", [])
-        if not isinstance(logs, list) or not all(isinstance(item, str) for item in logs):
-            raise GostError("antivirus.logs: ожидается массив строк")
+        if (
+            not isinstance(logs, list)
+            or not logs
+            or not all(isinstance(item, str) and item.strip() for item in logs)
+        ):
+            raise GostError("antivirus.logs: ожидается непустой массив строк")
 
 
 def severity_at_or_above(value: str, threshold: str) -> bool:

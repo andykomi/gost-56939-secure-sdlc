@@ -1,3 +1,4 @@
+#!/bin/sh
 # Быстрые проверки перед коммитом: секреты и статический анализ.
 # Установка: git config core.hooksPath .githooks
 set -e

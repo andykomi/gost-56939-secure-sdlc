@@ -14,7 +14,7 @@
 - автор модели: Kuzmin, Alexander (ORCID [0000-0002-0393-412X](https://orcid.org/0000-0002-0393-412X));
 - исходный файл: `model/gost-r-56939-2024.yaml`;
 - лицензия данных: Creative Commons Attribution 4.0 International (CC BY 4.0),
-  см. `LICENSE-DATA` исходного проекта;
+  <https://creativecommons.org/licenses/by/4.0/>, см. `LICENSE-DATA` исходного проекта;
 - DOI исходного проекта: [10.5281/zenodo.24045219](https://doi.org/10.5281/zenodo.24045219).
 
 ## Изменения

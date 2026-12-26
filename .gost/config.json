@@ -186,7 +186,8 @@
     "target": "dist/gost-56939-secure-sdlc.zip",
     "target_sha256": "216f32f13077827de46b5038d08d7252ca340cde8c8c425c047a4fdafdfad1ca",
     "result": "clean",
-    "maxAgeDays": 365
+    "maxAgeDays": 365,
+    "commit": "765f95434a1b31220c623da6dba73ccb7ea23e21"
   },
   "dynamicAnalysis": {
     "enabled": true,
@@ -209,7 +210,8 @@
     "dynamic_crashes": 0,
     "dynamic_hangs": 0,
     "scanned_at": "2026-12-26",
-    "maxAgeDays": 365
+    "maxAgeDays": 365,
+    "commit": "765f95434a1b31220c623da6dba73ccb7ea23e21"
   },
   "sbom": {
     "enabled": true,

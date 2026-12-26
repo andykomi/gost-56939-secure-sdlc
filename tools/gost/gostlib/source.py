@@ -44,9 +44,16 @@ def collect(root: Path, cfg: dict) -> dict[str, Any]:
         result["note"] = "нет репозитория git"
         return result
     result["available"] = True
+    problems: list[str] = []
     status = _git(root, ["status", "--porcelain=v1", "--untracked-files=all"])
-    changes = status.stdout.decode("utf-8", "replace").splitlines() if status.returncode == 0 else []
-    result["clean"] = not changes
+    if status.returncode != 0:
+        changes: list[str] = []
+        result["clean"] = False
+        detail = status.stderr.decode("utf-8", "replace").strip()[:200]
+        problems.append(f"не удалось получить git status ({status.returncode}): {detail or 'ошибка git'}")
+    else:
+        changes = status.stdout.decode("utf-8", "replace").splitlines()
+        result["clean"] = not changes
     result["changes"] = changes[:100]
     head = _git(root, ["rev-parse", "HEAD"]).stdout.decode("utf-8", "replace").strip()
     tree = _git(root, ["rev-parse", "HEAD^{tree}"]).stdout.decode("utf-8", "replace").strip()
@@ -70,7 +77,6 @@ def collect(root: Path, cfg: dict) -> dict[str, Any]:
         "E": "unknown",
     }.get(signature, "unknown")
     result["state_5_4_3_3"] = "P" if head else "N"
-    problems: list[str] = []
     if changes and settings.get("requireClean", True):
         problems.append(f"рабочее дерево отличается от коммита ({len(changes)} путей)")
     if signature in BAD_SIGNATURES:
@@ -84,6 +90,7 @@ def collect(root: Path, cfg: dict) -> dict[str, Any]:
     result["state_5_14_3_3"] = "F" if problems else "P"
     result["note"] = (
         f"коммит {head[:12]}, дерево {tree[:12]}, тег {result['tag'] or '—'}, "
-        f"подпись {result['signature_class']}, рабочее дерево {'чисто' if not changes else 'изменено'}"
+        f"подпись {result['signature_class']}, рабочее дерево "
+        f"{'чисто' if result['clean'] else 'не проверено/изменено'}"
     )
     return result

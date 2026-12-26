@@ -300,10 +300,12 @@ def _manifest(
             f"проанализировано файлов: {sast_result.get('scanned', 0)}; инструменты: {tools}",
         )
         set_state("5.10.3.3", "P", "правила и порог зафиксированы в отчёте")
+        missing_external = external.get("missing") or []
         set_state(
             "5.10.3.4",
-            "F" if sast_result.get("blocking") else "P",
-            f"блокирующих срабатываний: {len(sast_result.get('blocking', []))}",
+            "F" if sast_result.get("blocking") or missing_external else "P",
+            f"блокирующих срабатываний: {len(sast_result.get('blocking', []))}"
+            + (f"; отсутствуют внешние отчёты: {', '.join(missing_external)}" if missing_external else ""),
             "sast.json",
         )
     else:
@@ -753,13 +755,33 @@ def run(
     source_result = source_mod.collect(root, cfg)
     org = _organizational(root, cfg)
 
-    blockers: list[str] = []
     warnings: list[str] = []
+    evidence_head = source_result.get("head", "")
+    for section, label in (
+        ("antivirus", "Антивирусное свидетельство"),
+        ("dynamicAnalysis", "Свидетельства динамического анализа"),
+        ("buildAudit", "Журнал сборки"),
+    ):
+        section_cfg = cfg.get(section) or {}
+        if not isinstance(section_cfg, dict) or not section_cfg.get("enabled"):
+            continue
+        commit = str(section_cfg.get("commit", "")).strip()
+        if commit and evidence_head and commit != evidence_head:
+            warnings.append(
+                f"{label}: свидетельство относится к коммиту {commit[:12]}, "
+                f"текущий HEAD {evidence_head[:12]}; повторите проверку перед выпуском"
+            )
+    blockers: list[str] = []
     blockers.extend(artifacts_check["blockers"])
     if secrets_result.get("blocking"):
         blockers.append(f"Найдены секреты: {len(secrets_result['blocking'])} (см. отчёт)")
     if sast_result.get("blocking"):
         blockers.append(f"SAST: блокирующих срабатываний {len(sast_result['blocking'])}")
+    missing_external = (sast_result.get("external") or {}).get("missing") or []
+    if missing_external:
+        blockers.append(
+            "SAST: отсутствуют отчёты внешних анализаторов: " + ", ".join(missing_external)
+        )
     if deps_result.get("blocking"):
         blockers.append(f"Зависимости: блокирующих проблем {len(deps_result['blocking'])}")
     if antivirus_result.get("problems"):

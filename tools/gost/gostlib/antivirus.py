@@ -19,6 +19,7 @@ REQUIRED_FIELDS = (
     "target_sha256",
     "result",
     "report",
+    "commit",
 )
 
 
@@ -73,25 +74,47 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             problems.append(f"antivirus.{field}: не заполнено")
 
     tool = str(conf.get("tool", "")).strip()
+    version = str(conf.get("version", "")).strip()
     sha = str(conf.get("target_sha256", "")).strip().lower()
+    commit = str(conf.get("commit", "")).strip()
     if sha and not re.fullmatch(r"[0-9a-f]{64}", sha):
         problems.append("antivirus.target_sha256: ожидается 64 hex-символа SHA-256")
+    if commit and not re.fullmatch(r"[0-9a-f]{40}", commit):
+        problems.append("antivirus.commit: ожидается 40 hex-символов")
 
     report_ref = str(conf.get("report", "")).strip()
     _, report_text = _check_file(root, report_ref, "Отчёт антивируса", problems)
     if report_text:
-        if tool and tool.lower() not in report_text.lower():
-            problems.append("в отчёте антивируса не указано средство из antivirus.tool")
-        if sha and sha not in report_text.lower():
-            problems.append("в отчёте антивируса не найден SHA-256 проверенного объекта")
+        low_report = report_text.lower()
+        for value, label in (
+            (tool, "средство из antivirus.tool"),
+            (version, "версия из antivirus.version"),
+            (sha, "SHA-256 проверенного объекта"),
+            (commit, "коммит из antivirus.commit"),
+            (str(conf.get("scanned_at", "")).strip(), "дата scanned_at"),
+            (Path(str(conf.get("target", ""))).name, "имя проверенного объекта"),
+        ):
+            if value and value.lower() not in low_report:
+                problems.append(f"в отчёте антивируса не указан {label}")
 
     logs = conf.get("logs") or []
-    if not isinstance(logs, list) or not all(isinstance(item, str) for item in logs):
-        problems.append("antivirus.logs: ожидается массив путей")
+    if not isinstance(logs, list) or not logs or not all(isinstance(item, str) and item.strip() for item in logs):
+        problems.append("antivirus.logs: ожидается непустой массив путей журналов")
         logs = []
     else:
         for index, item in enumerate(logs, 1):
-            _check_file(root, item, f"Журнал антивируса #{index}", problems)
+            _, log_text = _check_file(root, item, f"Журнал антивируса #{index}", problems)
+            if log_text:
+                low_log = log_text.lower()
+                if "scan session" not in low_log:
+                    problems.append(f"журнал антивируса #{index}: нет отметки Scan session")
+                if (
+                    "no infected objects detected" not in low_log
+                    and "files are clean" not in low_log
+                ):
+                    problems.append(
+                        f"журнал антивируса #{index}: нет подтверждения чистого результата"
+                    )
 
     today = dt.date.today()
     scanned = _parse_date(str(conf.get("scanned_at", "")).strip(), "scanned_at", problems)
@@ -101,7 +124,7 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         else:
             try:
                 max_age = int(conf.get("maxAgeDays", 365))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 max_age = 365
                 problems.append("antivirus.maxAgeDays: ожидается целое число")
             if max_age <= 0:
@@ -147,5 +170,6 @@ def check(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         "scanned_at": str(conf.get("scanned_at", "")).strip(),
         "target": str(conf.get("target", "")).strip(),
         "target_sha256": sha,
+        "commit": commit,
         "result": result,
     }
