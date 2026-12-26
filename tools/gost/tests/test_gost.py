@@ -41,12 +41,16 @@ from gostlib.util import (  # noqa: E402
 )
 
 
+def _today_utc() -> dt.date:
+    return dt.datetime.now(dt.timezone.utc).date()
+
+
 def _future(days: int = 30) -> str:
-    return (dt.date.today() + dt.timedelta(days=days)).isoformat()
+    return (_today_utc() + dt.timedelta(days=days)).isoformat()
 
 
 def _past(days: int = 1) -> str:
-    return (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    return (_today_utc() - dt.timedelta(days=days)).isoformat()
 
 
 def _aws_key() -> str:
