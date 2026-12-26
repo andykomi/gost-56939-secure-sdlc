@@ -1,0 +1,20 @@
+{
+  "tool": "gost-training-check 1.0.0",
+  "program": "Безопасная разработка для новичка при работе с ИИ-ассистентами",
+  "participant": "Andrey M. Tentyukov",
+  "started_at": "2026-12-26T23:14:38Z",
+  "finished_at": "2026-12-26T23:17:28Z",
+  "date": "2026-12-26",
+  "quiz_file": "docs/security/TRAINING-QUIZ.md",
+  "quiz_sha256": "f2c3a73eb02154031a4944f385e40980738e40bddcf84a11369de751ea0d382f",
+  "threshold_correct": 20,
+  "quiz_passed": true,
+  "practical_confirmed": true,
+  "passed": true,
+  "total": 25,
+  "correct": 25,
+  "score_percent": 100.0,
+  "wrong_questions": [],
+  "journal_row": "| Andrey M. Tentyukov | Безопасная разработка для новичка при работе с ИИ-ассистентами | 2026-12-26 | 2026-12-26 | 25/25 (100.0%), зачёт | `docs/security/training/2026-12-26-knowledge-check-2.json` |",
+  "result": "passed"
+}
