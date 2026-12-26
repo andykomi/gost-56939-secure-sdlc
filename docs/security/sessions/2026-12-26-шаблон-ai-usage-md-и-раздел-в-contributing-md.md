@@ -53,7 +53,7 @@
 | SBOM | `gost.py sbom` (в составе шлюза) | сформирован, без замечаний |
 | Тесты | `python -m unittest discover -s tools/gost/tests` | 34 теста, OK |
 | Полный шлюз | `gost.py gate --run-tests --session <карточка>` | технический PASS; полнота `missing`, 91/98; `--strict` FAIL ожидаемо |
-| Контрольные суммы | `gost.py verify` и `verify` на чистом экспорте `git archive HEAD` | PASS, 75 файлов, 0 расхождений |
+| Контрольные суммы | `gost.py verify` и `verify` на чистом экспорте `git archive HEAD` | PASS, 76 файлов, 0 расхождений |
 
 ## 6. Решения и остаточные риски
 
