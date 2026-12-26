@@ -170,16 +170,23 @@ def iter_files(
 ) -> Iterator[Path]:
     """Детерминированный обход файлов без символических ссылок.
 
-    ``exclude_dirs`` принимает как имена каталогов (``node_modules``), так и
-    относительные префиксы (``.gost/reports``). Префиксы важны: без них
+    ``exclude_dirs`` принимает имена каталогов на любой глубине (``node_modules``),
+    относительные префиксы (``.gost/reports``) и корневые каталоги с ведущим ``/``
+    (``/build`` — только ``build`` в корне проекта). Префиксы важны: без них
     сгенерированные отчёты попадали бы в собственное сканирование и хэши.
     """
+    raw_items = [str(name).replace("\\", "/").strip() for name in exclude_dirs if name]
+    root_only = {
+        item.lstrip("/").lower()
+        for item in raw_items
+        if item.startswith("/") and item.lstrip("/")
+    }
     excluded = [
-        name.strip("/\\").replace("\\", "/").lower()
-        for name in exclude_dirs
-        if name
+        item.strip("/").lower()
+        for item in raw_items
+        if not item.startswith("/")
     ]
-    excluded_names = {name for name in excluded if "/" not in name}
+    excluded_names = {name for name in excluded if name and "/" not in name}
     excluded_prefixes = tuple(name for name in excluded if "/" in name)
     globs = tuple(pattern.replace("\\", "/") for pattern in exclude_globs if pattern)
     root = root.resolve()
@@ -194,6 +201,8 @@ def iter_files(
         for name in sorted(dirnames):
             child = current_path / name
             if child.is_symlink() or name.lower() in excluded_names:
+                continue
+            if rel_dir in ("", ".") and name.lower() in root_only:
                 continue
             rel_child = name.lower() if rel_dir in ("", ".") else f"{rel_dir}/{name.lower()}"
             if any(

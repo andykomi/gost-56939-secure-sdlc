@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -123,6 +124,16 @@ def _cases() -> list[dict[str, Any]]:
     ]
 
 
+def _sanitize(text: str, workdir: Path) -> str:
+    """Убирает локальные пути и имя профиля из диагностики."""
+    result = text
+    for value in (str(workdir), str(workdir.resolve())):
+        result = result.replace(value, "<tmp>")
+    result = result.replace("\\", "/")
+    result = re.sub(r"[A-Za-z]:/Users/[^/\s:]+", "<home>", result)
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Динамические проверки gost-gate (stdlib)")
     parser.add_argument("--json", action="store_true")
@@ -164,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
                 timed_out = True
                 returncode = -1
                 stderr = f"timeout {TIMEOUT_SECONDS}s: {exc}"
+            stderr = _sanitize(stderr, workdir)
             elapsed = round(time.monotonic() - case_started, 3)
             if timed_out:
                 status = "hang"

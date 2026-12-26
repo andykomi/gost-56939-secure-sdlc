@@ -175,15 +175,15 @@ def write_hashes(root: Path, cfg: dict) -> dict[str, Any]:
         ".gost/cache",
         ".git",
         "__pycache__",
-        "dist",
-        "build",
-        "target",
+        "/dist",
+        "/build",
+        "/target",
     }
     lines: list[str] = []
     count = 0
     for path in iter_files(root, exclude_dirs=exclude_dirs, exclude_globs=cfg.get("excludeGlobs", [])):
         rel = path.relative_to(root).as_posix()
-        if rel in ("docs/security/SHA256SUMS", "docs/security/SBOM.json"):
+        if rel == "docs/security/SHA256SUMS":
             continue
         try:
             digest = sha256_file(path)

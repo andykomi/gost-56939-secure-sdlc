@@ -203,6 +203,13 @@ class TriageTests(unittest.TestCase):
             self.assertEqual(len(expired), 1)
             self.assertEqual(expired[0].verdict, "accepted")
 
+    def test_truncated_json_raises_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "triage.json"
+            path.write_text('{"sast": [', encoding="utf-8")
+            with self.assertRaises(GostError):
+                Triage.load(path)
+
     def test_requires_until_for_non_confirmed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "triage.json"
@@ -412,12 +419,32 @@ class SbomTests(TempProject):
         self.assertEqual(result["files"], 1)
         self.assertEqual(result["sha256"], sha256_text(text))
 
+    def test_hashes_include_nested_build_and_sbom(self) -> None:
+        self.write("src/a.py", "print(1)\n")
+        self.write("build/root-only.txt", "not included\n")
+        self.write("docs/security/build/audit.json", "{}\n")
+        self.write("docs/security/SBOM.json", '{"bomFormat": "CycloneDX", "specVersion": "1.6", "components": []}\n')
+        cfg = copy.deepcopy(DEFAULTS)
+        result = sbom_mod.write_hashes(self.root, cfg)
+        text = (self.root / "docs/security/SHA256SUMS").read_text(encoding="utf-8")
+        self.assertIn("docs/security/build/audit.json", text)
+        self.assertIn("docs/security/SBOM.json", text)
+        self.assertNotIn("build/root-only.txt", text)
+        self.assertEqual(result["files"], 3)
+
     def test_iter_files_prefix_exclusion(self) -> None:
         self.write("src/a.py", "print(1)\n")
         self.write(".gost/reports/run/report.json", "{}\n")
-        files = [p.relative_to(self.root).as_posix() for p in iter_files(self.root, exclude_dirs=[".gost/reports"])]
+        self.write("build/root.txt", "x\n")
+        self.write("docs/security/build/log.json", "{}\n")
+        files = [
+            p.relative_to(self.root).as_posix()
+            for p in iter_files(self.root, exclude_dirs=[".gost/reports", "/build"])
+        ]
         self.assertIn("src/a.py", files)
+        self.assertIn("docs/security/build/log.json", files)
         self.assertNotIn(".gost/reports/run/report.json", files)
+        self.assertNotIn("build/root.txt", files)
 
 
 class ConfigAndPathTests(TempProject):

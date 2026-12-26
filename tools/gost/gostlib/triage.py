@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
-from .util import GostError, load_json, today_iso
+from .util import GostError, today_iso
 
 SAST_VERDICTS = ("false_positive", "accepted", "confirmed")
 SECRET_VERDICTS = ("false_positive", "accepted", "confirmed")
@@ -134,7 +135,10 @@ class Triage:
     def load(cls, path: Path) -> "Triage":
         if not path.exists():
             return cls([], path)
-        data = load_json(path, {})
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise GostError(f"{path}: не удалось прочитать JSON разметки: {exc}") from exc
         if not isinstance(data, dict):
             raise GostError(f"{path}: ожидается JSON-объект")
         today = dt.date.fromisoformat(today_iso())
