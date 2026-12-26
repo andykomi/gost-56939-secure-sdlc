@@ -55,6 +55,12 @@
   `TEST-REPORT.md` приведён в соответствие с закрытием 5.11; история переписана для
   удаления локальных путей.
 
+- Опубликован репозиторий на GitHub (`andykomi/gost-56939-secure-sdlc`) и настроена защита:
+  `main` (обязательный PR, required status check «Шлюз ГОСТ Р 56939-2024» strict, запрет
+  force-push/удаления, линейная история, разрешение обсуждений, `enforce_admins`),
+  private vulnerability reporting, secret scanning и push protection; CI `gost-gate`
+  проходит. Документы приведены к фактическому статусу.
+
 - Исправлены даты свидетельств для CI: `scanned_at`/`database_date` приведены к UTC
   2026-12-26 (местное время UTC+3 — 2026-12-27 02:23), иначе GitHub Actions (UTC) считал
   их датами в будущем.
