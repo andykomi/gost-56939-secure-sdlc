@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:ec76dcd0-9ee7-57d3-9635-db6b3fed87d1",
+  "serialNumber": "urn:uuid:56820fd9-ef27-57e0-a925-7bfb618b8f66",
   "version": 1,
   "metadata": {
     "tools": {
@@ -16,7 +16,7 @@
     "component": {
       "type": "application",
       "bom-ref": "application",
-      "name": "GOST Security Toolkit",
+      "name": "GOST 56939 Secure SDLC Toolkit",
       "version": "1.0.0"
     },
     "properties": [
