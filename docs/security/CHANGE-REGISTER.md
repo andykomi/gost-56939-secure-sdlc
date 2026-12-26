@@ -52,6 +52,7 @@
 | CR-018 | Закрыть 5.2.3.3/.4 по результату обучения и заполнить журнал | `docs/security/training/2026-12-26-knowledge-check-2.json`, `TRAINING.md`, `.gost/config.json`, 1.0.0 | Высокий | Выполнен | Сессия «Закрытие 5.2: результаты обучения 5.2.3.3/.4» |
 | CR-019 | Исправить замечания ревью: согласовать числа/даты свидетельств, закрыть В-5 в модели угроз, обновить `CODE-REVIEW.md` и карточки | `EVIDENCE-PLAN.md`, отчёты, `THREAT-MODEL.md`, `CODE-REVIEW.md`, 1.0.0 | Высокий | Выполнен | Сессия «Исправление замечаний финального ревью» |
 | CR-020 | Исправить даты свидетельств для CI: привести `scanned_at`/`database_date` к UTC 2026-12-26 | `.gost/config.json`, отчёты, `EVIDENCE-PLAN.md`, 1.0.0 | Высокий | Выполнен | Сессия «Исправление дат свидетельств для CI (UTC)» |
+| CR-021 | Опубликовать репозиторий на GitHub и настроить защиту: `main`, PR, required check, private vulnerability reporting, secret scanning/push protection | настройки GitHub, `SECURITY.md`, `ORG-POLICIES.md`, `THREAT-MODEL.md`, `PROCESS-INITIATION.md`, 1.0.0 | Высокий | Выполнен | Сессия «GitHub-защита: фиксация настройки» |
 
 ## 3. Правила ведения
 
