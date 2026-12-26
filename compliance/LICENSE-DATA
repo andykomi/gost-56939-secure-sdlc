@@ -1,0 +1,36 @@
+Данные модели проекта GOST 56939 Secure SDLC Toolkit
+===================================================
+
+SPDX-License-Identifier: CC-BY-4.0
+
+Исходная модель:
+  Copyright (c) Kuzmin, Alexander
+  ORCID: https://orcid.org/0000-0002-0393-412X
+  Источник: https://github.com/alexqzm/rbpo-evidence
+  Файл: model/gost-r-56939-2024.yaml
+  DOI: https://doi.org/10.5281/zenodo.24045219
+  Лицензия: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Производная модель и изменения:
+  Copyright (c) 2026 Andrey M. Tentyukov
+  ORCID: https://orcid.org/0009-0000-5513-7969
+  Лицензия вклада: CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+
+Изменения по сравнению с исходной моделью:
+  1. формат YAML преобразован в JSON;
+  2. добавлены служебные поля загрузчика model_version и standard;
+  3. в версии модели 0.1.1 артефакт 5.24.3.2 «Регулярные отчёты по результатам
+     проверок» переведён с content: required на content: optional на основании
+     примечания 5.24.2 к ГОСТ Р 56939-2024 (требование 5.24.2.3 применяется
+     по усмотрению).
+
+Полный текст лицензии CC BY 4.0 доступен по адресу:
+  https://creativecommons.org/licenses/by/4.0/legalcode
+Русскоязычный текст:
+  https://creativecommons.org/licenses/by/4.0/legalcode.ru
+
+Подробная атрибуция и ограничения: compliance/NOTICE.md.
+Права на официальный текст ГОСТ Р 56939-2024 принадлежат Росстандарту; лицензия
+CC BY 4.0 и Apache-2.0 проекта на текст стандарта не распространяются.
