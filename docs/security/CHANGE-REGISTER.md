@@ -53,6 +53,7 @@
 | CR-019 | Исправить замечания ревью: согласовать числа/даты свидетельств, закрыть В-5 в модели угроз, обновить `CODE-REVIEW.md` и карточки | `EVIDENCE-PLAN.md`, отчёты, `THREAT-MODEL.md`, `CODE-REVIEW.md`, 1.0.0 | Высокий | Выполнен | Сессия «Исправление замечаний финального ревью» |
 | CR-020 | Исправить даты свидетельств для CI: привести `scanned_at`/`database_date` к UTC 2026-12-26 | `.gost/config.json`, отчёты, `EVIDENCE-PLAN.md`, 1.0.0 | Высокий | Выполнен | Сессия «Исправление дат свидетельств для CI (UTC)» |
 | CR-021 | Опубликовать репозиторий на GitHub и настроить защиту: `main`, PR, required check, private vulnerability reporting, secret scanning/push protection | настройки GitHub, `SECURITY.md`, `ORG-POLICIES.md`, `THREAT-MODEL.md`, `PROCESS-INITIATION.md`, 1.0.0 | Высокий | Выполнен | Сессия «GitHub-защита: фиксация настройки» |
+| CR-022 | Исправить ложный блокер CI на PR: проверять коммит ветки PR вместо синтетического merge-коммита GitHub | `.github/workflows/gost-gate.yml`, `.gitverse/workflows/gost-gate.yaml`, 1.0.0 | Высокий | Выполнен | Сессия «CI: проверка коммита PR вместо merge-коммита GitHub» |
 
 ## 3. Правила ведения
 
