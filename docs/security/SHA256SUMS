@@ -46,7 +46,7 @@ fc1f23dcde7624b07cdd74661c5dcceed67571268c0f0ea6ece488ad1a16b654  docs/security/
 ade72c95480392fea8cb6baf6a64b3ccf57d19cdbb2d8f41c11d19b2cf49d6f5  docs/security/FUZZ-REPORT.md
 b758223483906acf52a8b3e9a138459725c53b8c38c1080cc657f2b0e06d7326  docs/security/ORG-POLICIES.md
 3686b038033474fa3fc6613fabe5b780766b23cd9b1489ce99e257c759108fb7  docs/security/PROCESS-INITIATION.md
-3d7282716739d5fcc8c2b618a9d86eeb7cdb20ad365c4c1a92ec123fbabfd0ad  docs/security/RELEASE-RECORD.md
+4f93cb99f64e0dba6c160b009e1e2c67b9a09e76fa44978fd7bb9480eeaa6c92  docs/security/RELEASE-RECORD.md
 0700a1c3a8494899a19156d26a347608bf83b22c66f52ef91677bf8769b554bc  docs/security/SBOM.json
 3643eeb39f5829b1e802a26f78f3ad25164a03028e4dfc2c72b1275edff2e542  docs/security/SECURITY-REQUIREMENTS.md
 ed1fee4b61142ff735c4edcdcdab55681f298608bc95b9329328bb7efeadba97  docs/security/TEST-REPORT.md
@@ -103,7 +103,7 @@ a7bb9c3eab8a7f066a542adf48defc6b02d36db539986a94ec26525f52fa69c8  docs/security/
 f523d97ecee64236d0faf74e1c5cb0ff48bfb95d2768d111e5043e661b008a71  docs/security/sessions/2026-12-26-шаблон-ai-usage-md-и-раздел-в-contributing-md.md
 bcf3ac9826fa3a6b257f49b0b339b6a399f02e3ea12e79177eb9b1c476947abc  docs/security/sessions/2026-12-27-github-dependabot-и-ограничение-actions.md
 ca3e9817ee2491ded548239f5aa1e0c9c53edfd02fe5c19596178689cf2082b8  docs/security/sessions/2026-12-27-m-6-реальный-таймаут-фаззера.md
-aa3a65b78aa50e55ed2c0c6b9271ebdd840652a8263bce0a6c44eaf642acc6ff  docs/security/sessions/2026-12-27-выпуск-1-0-0.md
+e454c93ac70abaec5589a5d1cd6211f7a04880f548e2de70bdeaae8b99b4fcec  docs/security/sessions/2026-12-27-выпуск-1-0-0.md
 6899950d02408a130112431d92602c55c73d2bd1e7e5fd69f803d6828fcafb02  docs/security/sessions/INDEX.md
 e145afe80fbf17d628a423b2e8b3e542279785f2e2aa00453bd2cc6f03715513  docs/security/training/2026-12-26-awareness-vibe-coding-course.md
 4dc92d605fb2c9b72fc37f0a49e918f1767d6eb01c337c02b8f9ff9f7c526eb2  docs/security/training/2026-12-26-knowledge-check-2.json
