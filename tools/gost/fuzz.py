@@ -10,14 +10,17 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import hashlib
 import json
+import queue
 import random
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -192,6 +195,179 @@ def _run_target(
     return "unknown", ""
 
 
+class _WorkerTimeout(Exception):
+    """Итерация не завершилась за отведённый таймаут."""
+
+
+class _WorkerDied(Exception):
+    """Рабочий процесс завершился или не ответил."""
+
+
+def _worker_loop(workdir: Path, trace_enabled: bool) -> int:
+    """Постоянный рабочий процесс: читает JSON-запросы из stdin, отвечает в stdout.
+
+    Протокол: ``{"target": "...", "payload": "<base64>"}`` на строку запроса;
+    ответ: ``{"kind": "...", "detail": "...", "covered": [[file, line], ...]}``.
+    Родитель может убить процесс по таймауту, не теряя остальной прогон.
+    """
+    covered: set[tuple[str, int]] = set()
+    sent: set[tuple[str, int]] = set()
+    if trace_enabled:
+        sys.settrace(_make_trace(covered))
+    try:
+        while True:
+            raw = sys.stdin.readline()
+            if not raw:
+                break
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                request = json.loads(raw)
+                name = str(request["target"])
+                payload = base64.b64decode(request["payload"])
+            except (KeyError, TypeError, ValueError):
+                break
+            kind, detail = _run_target(name, payload, workdir)
+            delta: list[list[Any]] = []
+            if trace_enabled:
+                new_lines = covered - sent
+                sent |= new_lines
+                delta = [[path, line] for path, line in sorted(new_lines)]
+            response = {"kind": kind, "detail": detail, "covered": delta}
+            sys.stdout.write(json.dumps(response, ensure_ascii=True) + "\n")
+            sys.stdout.flush()
+    finally:
+        if trace_enabled:
+            sys.settrace(None)
+    return 0
+
+
+class _Worker:
+    """Управление рабочим процессом с реальным таймаутом и принудительной остановкой."""
+
+    def __init__(
+        self,
+        workdir: Path,
+        trace_enabled: bool,
+        command: list[str] | None = None,
+    ) -> None:
+        self.workdir = workdir
+        self.trace_enabled = trace_enabled
+        self.command = command or [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--worker",
+            "--workdir",
+            str(workdir),
+            *(["--trace"] if trace_enabled else []),
+        ]
+        self.proc: subprocess.Popen[str] | None = None
+        self.queue: queue.Queue[str | None] = queue.Queue()
+        self.thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        self.queue = queue.Queue()
+        self.proc = subprocess.Popen(
+            self.command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+        stdout = self.proc.stdout
+        assert stdout is not None
+
+        def reader() -> None:
+            try:
+                while True:
+                    line = stdout.readline()
+                    if not line:
+                        break
+                    self.queue.put(line)
+            except (OSError, ValueError):
+                pass
+            finally:
+                self.queue.put(None)
+
+        self.thread = threading.Thread(target=reader, daemon=True)
+        self.thread.start()
+
+    def request(self, target: str, payload: bytes, timeout: float) -> dict[str, Any]:
+        proc = self.proc
+        if proc is None or proc.poll() is not None or proc.stdin is None:
+            raise _WorkerDied("рабочий процесс не запущен или уже завершился")
+        message = json.dumps(
+            {
+                "target": target,
+                "payload": base64.b64encode(payload).decode("ascii"),
+            },
+            ensure_ascii=True,
+        )
+        try:
+            proc.stdin.write(message + "\n")
+            proc.stdin.flush()
+        except (OSError, ValueError) as exc:
+            self.kill()
+            raise _WorkerDied(f"ошибка записи в рабочий процесс: {exc}") from exc
+        try:
+            line = self.queue.get(timeout=timeout)
+        except queue.Empty:
+            self.kill()
+            raise _WorkerTimeout(f"таймаут {timeout:g} с") from None
+        if line is None or not line.strip():
+            self.kill()
+            raise _WorkerDied("рабочий процесс завершился без ответа")
+        try:
+            response = json.loads(line)
+        except ValueError as exc:
+            self.kill()
+            raise _WorkerDied(f"некорректный ответ рабочего процесса: {exc}") from exc
+        if not isinstance(response, dict):
+            self.kill()
+            raise _WorkerDied("ответ рабочего процесса не является объектом")
+        return response
+
+    def _stop_process(self, graceful: bool) -> None:
+        proc = self.proc
+        if proc is None:
+            return
+        if graceful:
+            try:
+                if proc.stdin is not None:
+                    proc.stdin.close()
+                proc.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                pass
+        if proc.poll() is None:
+            try:
+                proc.kill()
+            except OSError:
+                pass
+            try:
+                proc.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        for stream in (proc.stdin, proc.stdout):
+            if stream is not None:
+                try:
+                    stream.close()
+                except (OSError, ValueError):
+                    pass
+        if self.thread is not None:
+            self.thread.join(timeout=2)
+        self.proc = None
+
+    def kill(self) -> None:
+        self._stop_process(graceful=False)
+
+    def close(self) -> None:
+        self._stop_process(graceful=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Фаззер парсеров gost-gate (stdlib)")
     parser.add_argument("--iterations", type=int, default=1000)
@@ -199,9 +375,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target", choices=["all", "config", "triage", "model", "json"], default="all")
     parser.add_argument("--trace", action="store_true", help="считать покрытые строки кода gostlib")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--iteration-timeout",
+        type=float,
+        default=5.0,
+        help="таймаут одной итерации в секундах (зависший рабочий процесс останавливается)",
+    )
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--workdir", default="", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.worker:
+        if not args.workdir:
+            parser.error("--worker требует --workdir")
+        return _worker_loop(Path(args.workdir), args.trace)
     if args.iterations <= 0:
         parser.error("--iterations должен быть больше нуля")
+    if args.iteration_timeout <= 0:
+        parser.error("--iteration-timeout должен быть больше нуля")
 
     seeds = {
         "config": (ROOT / ".gost" / "config.json").read_bytes(),
@@ -216,22 +406,56 @@ def main(argv: list[str] | None = None) -> int:
     per_target = {name: 0 for name in targets}
     crashes: list[dict[str, Any]] = []
     hangs = 0
+    hang_samples: list[dict[str, Any]] = []
+    worker_restarts = 0
     outcomes: set[tuple[str, str]] = set()
     covered: set[tuple[str, int]] = set()
     workdir = Path(tempfile.mkdtemp(prefix="gost-fuzz-"))
+    worker = _Worker(workdir, args.trace)
+    worker.start()
     try:
-        if args.trace:
-            sys.settrace(_make_trace(covered))
         for index in range(args.iterations):
             name = targets[index % len(targets)]
             seed_bytes = seeds[name]
             payload = _mutate(seed_bytes, rng)
             per_target[name] += 1
-            iteration_started = time.monotonic()
-            kind, detail = _run_target(name, payload, workdir)
-            elapsed = time.monotonic() - iteration_started
-            if elapsed > 1.0:
+            try:
+                response = worker.request(name, payload, args.iteration_timeout)
+            except _WorkerTimeout as exc:
+                # Реальное зависание: рабочий процесс убит, фиксируем и продолжаем прогон.
                 hangs += 1
+                hang_samples.append(
+                    {
+                        "iteration": index,
+                        "target": name,
+                        "input_sha256_16": _sha(payload),
+                        "detail": str(exc),
+                    }
+                )
+                outcomes.add((name, "hang"))
+                worker_restarts += 1
+                worker = _Worker(workdir, args.trace)
+                worker.start()
+                continue
+            except _WorkerDied as exc:
+                crashes.append(
+                    {
+                        "iteration": index,
+                        "target": name,
+                        "input_sha256_16": _sha(payload),
+                        "detail": f"worker: {exc}",
+                    }
+                )
+                outcomes.add((name, "crash"))
+                worker_restarts += 1
+                worker = _Worker(workdir, args.trace)
+                worker.start()
+                continue
+            kind = str(response.get("kind", "unknown"))
+            detail = str(response.get("detail", ""))[:200]
+            for item in response.get("covered", []):
+                if isinstance(item, (list, tuple)) and len(item) == 2:
+                    covered.add((str(item[0]), int(item[1])))
             outcomes.add((name, kind))
             if kind == "crash":
                 crashes.append(
@@ -243,8 +467,7 @@ def main(argv: list[str] | None = None) -> int:
                     }
                 )
     finally:
-        if args.trace:
-            sys.settrace(None)
+        worker.close()
         shutil.rmtree(workdir, ignore_errors=True)
     finished_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     duration = round(time.monotonic() - started, 3)
@@ -256,12 +479,16 @@ def main(argv: list[str] | None = None) -> int:
         "seed": args.seed,
         "iterations": args.iterations,
         "targets": per_target,
+        "iteration_timeout_seconds": args.iteration_timeout,
+        "isolation": "worker-subprocess",
         "started_at": started_at,
         "finished_at": finished_at,
         "duration_seconds": duration,
         "crashes": len(crashes),
         "hangs": hangs,
+        "worker_restarts": worker_restarts,
         "crash_samples": crashes[:20],
+        "hang_samples": hang_samples[:20],
         "unique_outcomes": len(outcomes),
         "outcomes": sorted(f"{name}:{kind}" for name, kind in outcomes),
         "covered_lines": len(covered),

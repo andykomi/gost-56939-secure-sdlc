@@ -33,6 +33,7 @@ from gostlib import source as source_mod  # noqa: E402
 from gostlib import triage as triage_mod  # noqa: E402
 from gostlib.triage import Entry, Triage  # noqa: E402
 import training_check  # noqa: E402
+import fuzz  # noqa: E402
 from gostlib.util import (  # noqa: E402
     GostError,
     ensure_within,
@@ -1103,6 +1104,54 @@ class CliTests(TempProject):
         self.assertEqual(code, 0)
         cards = list((self.root / "docs/security/sessions").glob("*.md"))
         self.assertTrue(any("Проверка-зависимостей" in path.name or "проверка" in path.name.lower() for path in cards))
+
+
+class FuzzWorkerTests(unittest.TestCase):
+    def test_worker_processes_request(self) -> None:
+        workdir = Path(tempfile.mkdtemp(prefix="gost-fuzz-test-"))
+        try:
+            worker = fuzz._Worker(workdir, trace_enabled=False)
+            worker.start()
+            try:
+                response = worker.request("json", b'{"a": 1}\n', timeout=10)
+            finally:
+                worker.close()
+            self.assertEqual(response["kind"], "ok")
+            self.assertIsInstance(response["covered"], list)
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+    def test_worker_timeout_kills_process(self) -> None:
+        workdir = Path(tempfile.mkdtemp(prefix="gost-fuzz-test-"))
+        try:
+            worker = fuzz._Worker(
+                workdir,
+                trace_enabled=False,
+                command=[sys.executable, "-c", "import time; time.sleep(30)"],
+            )
+            worker.start()
+            try:
+                with self.assertRaises(fuzz._WorkerTimeout):
+                    worker.request("json", b"{}", timeout=0.3)
+                self.assertIsNone(worker.proc)
+            finally:
+                worker.close()
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+    def test_fuzz_main_uses_isolated_worker(self) -> None:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = fuzz.main(
+                ["--iterations", "4", "--seed", "20261226", "--iteration-timeout", "10", "--json"]
+            )
+        self.assertEqual(code, 0)
+        result = json.loads(buffer.getvalue())
+        self.assertEqual(result["isolation"], "worker-subprocess")
+        self.assertEqual(result["iteration_timeout_seconds"], 10.0)
+        self.assertEqual(result["crashes"], 0)
+        self.assertEqual(result["hangs"], 0)
+        self.assertEqual(result["worker_restarts"], 0)
 
 
 if __name__ == "__main__":
