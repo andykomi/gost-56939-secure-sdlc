@@ -239,8 +239,11 @@ fork/PR; CI имеет только чтение содержимого и не 
 `enforce_admins=true` (правила применяются и к владельцу-администратору). Одобрений
 ревьюера требуется 0, пока владелец — единственный участник; при появлении второго
 участника включить 1 одобрение (и при необходимости CODEOWNERS). В репозитории также
-включены private vulnerability reporting, secret scanning и push protection;
-non-provider patterns и validity checks недоступны на текущем плане.
+включены private vulnerability reporting, secret scanning, push protection, Dependabot alerts
+и security updates; Actions ограничены GitHub-owned действиями (`github_owned_allowed=true`,
+`verified_allowed=false`), требуется закрепление полного SHA
+(`sha_pinning_required=true`), токен workflow по умолчанию — `read` без права одобрять
+PR; non-provider patterns и validity checks недоступны на текущем плане.
 Целостность кода подтверждается git-историей, `verify`, `SHA256SUMS`, журналом сборки и
 сравнением повторных сборок; подпись коммитов/тегов не настроена (честный статус —
 `CODE-SIGNING.md`). Доступ к секретам — только владелец; журналы доступа — GitHub audit
