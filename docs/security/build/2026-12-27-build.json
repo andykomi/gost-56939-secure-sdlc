@@ -1,0 +1,80 @@
+{
+  "tool": "gost-build 1.0.0",
+  "version": "1.0.0",
+  "commit": "2f2733f3ad8fc16d75ae8bef0ed805c11a46b7ad",
+  "started_at": "2026-12-27T00:10:38Z",
+  "finished_at": "2026-12-27T00:10:49Z",
+  "duration_seconds": 10.546,
+  "configuration": {
+    "python": "3.15.2",
+    "platform": "Windows-10-10.0.19044-SP0",
+    "archive_format": "zip",
+    "prefix": "gost-56939-secure-sdlc/",
+    "source": "git archive HEAD"
+  },
+  "steps": [
+    {
+      "name": "prepare",
+      "status": "ok",
+      "started_at": "2026-12-27T00:10:38Z",
+      "finished_at": "2026-12-27T00:10:39Z",
+      "duration_seconds": 0.302,
+      "details": "commit=2f2733f3ad8fc16d75ae8bef0ed805c11a46b7ad; version=1.0.0; python=3.15.2; platform=Windows-10-10.0.19044-SP0"
+    },
+    {
+      "name": "archive",
+      "status": "ok",
+      "started_at": "2026-12-27T00:10:39Z",
+      "finished_at": "2026-12-27T00:10:39Z",
+      "duration_seconds": 0.431,
+      "details": "archive=dist/gost-56939-secure-sdlc.zip; sha256=ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26; bytes=426119; repeat_identical=True"
+    },
+    {
+      "name": "extract",
+      "status": "ok",
+      "started_at": "2026-12-27T00:10:39Z",
+      "finished_at": "2026-12-27T00:10:39Z",
+      "duration_seconds": 0.263,
+      "details": "распаковано файлов: 136; каталог: extracted"
+    },
+    {
+      "name": "tests",
+      "status": "ok",
+      "started_at": "2026-12-27T00:10:39Z",
+      "finished_at": "2026-12-27T00:10:48Z",
+      "duration_seconds": 8.975,
+      "details": "returncode=0; Ran 61 tests in 7.983s"
+    },
+    {
+      "name": "verify",
+      "status": "ok",
+      "started_at": "2026-12-27T00:10:48Z",
+      "finished_at": "2026-12-27T00:10:49Z",
+      "duration_seconds": 0.51,
+      "details": "returncode=0; Проверено файлов: 135; отсутствует: 0; несовпадений: 0"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "dist/gost-56939-secure-sdlc.zip",
+      "sha256": "ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26",
+      "bytes": 426119
+    }
+  ],
+  "reproducibility": {
+    "runs": 2,
+    "identical": true,
+    "hashes": [
+      "ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26",
+      "ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26"
+    ]
+  },
+  "security_events": [
+    "рабочее дерево чистое перед сборкой (коммит 2f2733f3ad8fc16d75ae8bef0ed805c11a46b7ad)",
+    "архив поставки: SHA-256 ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26",
+    "модульные тесты из архива: PASS",
+    "verify из архива: PASS"
+  ],
+  "working_tree_clean": true,
+  "result": "pass"
+}

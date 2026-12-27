@@ -101,14 +101,14 @@
   "triage": ".gost/triage.json",
   "buildAudit": {
     "enabled": true,
-    "log": "docs/security/build/2026-12-26-build.json",
+    "log": "docs/security/build/2026-12-27-build.json",
     "report": "docs/security/BUILD-AUDIT-REPORT.md",
     "repeatability_report": "docs/security/BUILD-REPRODUCIBILITY.md",
     "tool": "gost-build 1.0.0",
     "version": "1.0.0",
-    "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9",
-    "archive_sha256": "febd72f054f8ae6da23685c074d5d03612019b596f9efa473317f2666c3e5d0d",
-    "built_at": "2026-12-26",
+    "commit": "2f2733f3ad8fc16d75ae8bef0ed805c11a46b7ad",
+    "archive_sha256": "ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26",
+    "built_at": "2026-12-27",
     "reproducible": true,
     "maxAgeDays": 365
   },
@@ -178,26 +178,26 @@
     "enabled": true,
     "report": "docs/security/ANTIVIRUS-REPORT.md",
     "logs": [
-      "docs/security/antivirus/2026-12-26-drweb-extracted.txt",
-      "docs/security/antivirus/2026-12-26-drweb-archive.txt"
+      "docs/security/antivirus/2026-12-27-drweb-extracted.txt",
+      "docs/security/antivirus/2026-12-27-drweb-archive.txt"
     ],
     "tool": "Dr.Web Security Space",
     "version": "12.6.20.11061",
-    "database_date": "2026-12-26",
-    "scanned_at": "2026-12-26",
+    "database_date": "2026-12-27",
+    "scanned_at": "2026-12-27",
     "target": "dist/gost-56939-secure-sdlc.zip",
-    "target_sha256": "febd72f054f8ae6da23685c074d5d03612019b596f9efa473317f2666c3e5d0d",
+    "target_sha256": "ace07332747d99e49f1e31ce211dd71bb7a36402da75da617c252677615dee26",
     "result": "clean",
     "maxAgeDays": 365,
-    "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9"
+    "commit": "2f2733f3ad8fc16d75ae8bef0ed805c11a46b7ad"
   },
   "dynamicAnalysis": {
     "enabled": true,
     "tools_report": "docs/security/DYNAMIC-ANALYSIS.md",
     "dynamic_report": "docs/security/DYNAMIC-ANALYSIS-REPORT.md",
     "fuzz_report": "docs/security/FUZZ-REPORT.md",
-    "dynamic_log": "docs/security/dynamic/2026-12-26-dynamic-check.json",
-    "fuzz_log": "docs/security/dynamic/2026-12-26-fuzz.json",
+    "dynamic_log": "docs/security/dynamic/2026-12-27-dynamic-check.json",
+    "fuzz_log": "docs/security/dynamic/2026-12-27-fuzz.json",
     "tools": [
       "Python 3.15.2",
       "gost-dynamic-check 1.0.0",
@@ -211,9 +211,9 @@
     "cases": 11,
     "dynamic_crashes": 0,
     "dynamic_hangs": 0,
-    "scanned_at": "2026-12-26",
+    "scanned_at": "2026-12-27",
     "maxAgeDays": 365,
-    "commit": "615a9677e8091bfd01fa5a8f4a79cbe77cbc7cc9"
+    "commit": "2f2733f3ad8fc16d75ae8bef0ed805c11a46b7ad"
   },
   "sbom": {
     "enabled": true,
