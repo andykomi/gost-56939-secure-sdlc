@@ -46,7 +46,7 @@ fc1f23dcde7624b07cdd74661c5dcceed67571268c0f0ea6ece488ad1a16b654  docs/security/
 ade72c95480392fea8cb6baf6a64b3ccf57d19cdbb2d8f41c11d19b2cf49d6f5  docs/security/FUZZ-REPORT.md
 b758223483906acf52a8b3e9a138459725c53b8c38c1080cc657f2b0e06d7326  docs/security/ORG-POLICIES.md
 3686b038033474fa3fc6613fabe5b780766b23cd9b1489ce99e257c759108fb7  docs/security/PROCESS-INITIATION.md
-40c0e78fea12d6587e4219b6879bdc058a69310da94c8cfe26ec872ef701e215  docs/security/RELEASE-RECORD.md
+3d7282716739d5fcc8c2b618a9d86eeb7cdb20ad365c4c1a92ec123fbabfd0ad  docs/security/RELEASE-RECORD.md
 0700a1c3a8494899a19156d26a347608bf83b22c66f52ef91677bf8769b554bc  docs/security/SBOM.json
 3643eeb39f5829b1e802a26f78f3ad25164a03028e4dfc2c72b1275edff2e542  docs/security/SECURITY-REQUIREMENTS.md
 ed1fee4b61142ff735c4edcdcdab55681f298608bc95b9329328bb7efeadba97  docs/security/TEST-REPORT.md
@@ -66,6 +66,7 @@ b8580162d2788d1e78134647d52216ec0a6cf42e9d7dfe07e4b7e7abe975f74a  docs/security/
 43d4cbaca01b2975c5cc7d27cd7ae13eada95a43cd2348c9509777d36a4b15d0  docs/security/dynamic/2026-12-26-fuzz.json
 1339df44bd67ac0271485f10699081a2f65941279380b2b9cea1af10f006c610  docs/security/dynamic/2026-12-27-dynamic-check.json
 44f16fca24d7dbc7b4273d34b5f3c62f3df7acaca1015e58ea6fba15eb33fa2d  docs/security/dynamic/2026-12-27-fuzz.json
+d126e2a95bba4cf38395c1afb36fa82d8034cdfa24ba7c140c48f363585d4184  docs/security/releases/1.0.0.md
 f10a45b38ba0b07d3e509b185db2d11b18c9c16165413ca2610caaca445f2e75  docs/security/sessions/2026-11-23-каркас-гост-р-56939-шлюз-свидетельства-документа.md
 f27e7ab5d36aa814bc1447b25551b6523e19edcf5a86b1383b3c9517baa8d557  docs/security/sessions/2026-11-23-усиление-проверок-история-секретов-и-внешний-sas.md
 048ddc1592e3a1801ef73a1d42ae7bd727ad97740d7f80a88db36aa25967ef19  docs/security/sessions/2026-11-24-карта-соответствия-гост-р-56939-2024-и-стандарто.md
