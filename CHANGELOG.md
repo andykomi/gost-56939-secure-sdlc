@@ -55,6 +55,10 @@
   `TEST-REPORT.md` приведён в соответствие с закрытием 5.11; история переписана для
   удаления локальных путей.
 
+- GitHub: включены Dependabot alerts и security updates; Actions ограничены
+  GitHub-owned действиями, включено обязательное закрепление полного SHA; токен workflow
+  по умолчанию `read` (без права одобрять PR).
+
 - CI: для `pull_request` workflow `gost-gate` проверяет коммит ветки PR, а не
   синтетический merge-коммит GitHub (его непроверяемая подпись давала блокирующий класс E);
   обновлены `.github/workflows/gost-gate.yml` и `.gitverse/workflows/gost-gate.yaml`.

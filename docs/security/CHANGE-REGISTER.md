@@ -54,6 +54,7 @@
 | CR-020 | Исправить даты свидетельств для CI: привести `scanned_at`/`database_date` к UTC 2026-12-26 | `.gost/config.json`, отчёты, `EVIDENCE-PLAN.md`, 1.0.0 | Высокий | Выполнен | Сессия «Исправление дат свидетельств для CI (UTC)» |
 | CR-021 | Опубликовать репозиторий на GitHub и настроить защиту: `main`, PR, required check, private vulnerability reporting, secret scanning/push protection | настройки GitHub, `SECURITY.md`, `ORG-POLICIES.md`, `THREAT-MODEL.md`, `PROCESS-INITIATION.md`, 1.0.0 | Высокий | Выполнен | Сессия «GitHub-защита: фиксация настройки» |
 | CR-022 | Исправить ложный блокер CI на PR: проверять коммит ветки PR вместо синтетического merge-коммита GitHub | `.github/workflows/gost-gate.yml`, `.gitverse/workflows/gost-gate.yaml`, 1.0.0 | Высокий | Выполнен | Сессия «CI: проверка коммита PR вместо merge-коммита GitHub» |
+| CR-023 | Настроить остальные параметры GitHub: Dependabot alerts/security updates, ограничение Actions GitHub-owned и обязательный pin SHA | настройки GitHub, `SECURITY.md`, `ORG-POLICIES.md`, `PROCESS-INITIATION.md`, 1.0.0 | Средний | Выполнен | Сессия «GitHub: Dependabot и ограничение Actions» |
 
 ## 3. Правила ведения
 

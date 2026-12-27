@@ -35,3 +35,4 @@
 | 2026-12-26 | Исправление дат свидетельств для CI (UTC) | Andrey M. Tentyukov | — | [открыть](2026-12-26-исправление-дат-свидетельств-для-ci-utc.md) |
 | 2026-12-26 | GitHub-защита: фиксация настройки | Andrey M. Tentyukov | — | [открыть](2026-12-26-github-защита-фиксация-настройки.md) |
 | 2026-12-26 | CI: проверка коммита PR вместо merge-коммита GitHub | Andrey M. Tentyukov | — | [открыть](2026-12-26-ci-проверка-коммита-pr-вместо-merge-коммита-gith.md) |
+| 2026-12-27 | GitHub: Dependabot и ограничение Actions | Andrey M. Tentyukov | — | [открыть](2026-12-27-github-dependabot-и-ограничение-actions.md) |
